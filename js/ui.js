@@ -58,7 +58,8 @@ const FILTERS = {
   surv: { input:'surv-search', none:'surv-noresults', prefix:'scard-',
           list:()=>SURVIVORS, hay:s=>[s.name.es,s.name.en,...s.perks.es,...s.perks.en].join('|') },
   kill: { input:'kill-search', none:'kill-noresults', prefix:'kcard-',
-          list:()=>KILLERS,   hay:k=>[k.name.es,k.name.en,k.alias.es,k.alias.en].join('|') }
+          list:()=>KILLERS,   hay:k=>[k.name.es,k.name.en,k.alias.es,k.alias.en,
+                            ...KILLER_PERKS.filter(p=>p.owner===killerKey(k)).flatMap(p=>[p.es,p.en])].join('|') }
 };
 const _hayCache = {};
 
@@ -260,6 +261,10 @@ function toggleKillerMods(){
   useKillerMods = !useKillerMods;
   save(); updateToggleButtons();
 }
+function toggleKillerPerks(){
+  useKillerPerks = !useKillerPerks;
+  save(); updateToggleButtons();
+}
 function toggleSound(){
   soundOn = !soundOn;
   save(); updateSettingButtons();
@@ -283,6 +288,13 @@ function updateToggleButtons(){
      bm.style.borderColor = useKillerMods ? "var(--orange)" : "var(--muted)";
      bm.style.color = useKillerMods ? "var(--orange)" : "var(--muted)";
      bm.setAttribute('aria-pressed', useKillerMods);
+  }
+  const bp = document.getElementById('btn-toggle-kperk');
+  if(bp) {
+     bp.textContent = useKillerPerks ? t('kperk_on') : t('kperk_off');
+     bp.style.borderColor = useKillerPerks ? "var(--purple)" : "var(--muted)";
+     bp.style.color = useKillerPerks ? "var(--purple)" : "var(--muted)";
+     bp.setAttribute('aria-pressed', useKillerPerks);
   }
 }
 function updateSettingButtons(){

@@ -8,9 +8,8 @@
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=deb8128e">
+<link rel="stylesheet" href="css/fonts.css?v=00a963be">
+<link rel="stylesheet" href="css/styles.css?v=54dea846">
 </head>
 <body>
 
@@ -27,6 +26,8 @@
     <div class="mod-box" id="mod-box-3"></div>
     <div class="mod-box" id="mod-box-4"></div>
   </div>
+
+  <div class="killer-perks" id="overlay-perks"></div>
 
   <button class="small-btn skip-btn" id="skip-overlay-btn" onclick="skipOverlay(event)" style="margin-top:24px;display:none;width:150px;flex:none;">&#9654; <span data-i="skip">SALTAR</span></button>
 
@@ -105,6 +106,7 @@
         <input class="search-input" id="kill-search" type="search" autocomplete="off" data-i-ph="search_kill" data-i-label="search_kill" oninput="applyFilter('kill')">
         <button class="small-btn" onclick="selectAllKillers()" data-i="select_all">Seleccionar todos</button>
         <button class="small-btn" onclick="clearKillers()" data-i="clear_sel">Limpiar selección</button>
+        <button class="small-btn danger" onclick="resetAceches()" data-i="reset_aceches">↺ REINICIAR ACECHES</button>
       </div>
     </div>
 
@@ -125,7 +127,7 @@
       </div>
       <div class="actions-row">
         <button id="btn-toggle-mod" class="small-btn tog" onclick="toggleKillerMods()">Evento Modalidad: ON</button>
-        <button class="small-btn danger" onclick="resetAceches()" data-i="reset_aceches">↺ REINICIAR ACECHES</button>
+        <button id="btn-toggle-kperk" class="small-btn tog purple" onclick="toggleKillerPerks()">Perks asesino: ON</button>
       </div>
       <details class="history">
         <summary><span data-i="history">Historial</span> <span class="hist-count" id="kill-history-count"></span></summary>
@@ -151,6 +153,10 @@
     <div id="stats-kill-summary" class="no-shrink" style="margin-bottom:14px;"></div>
 
     <div class="no-shrink">
+      <div class="stats-sort-row">
+        <button class="stats-role-btn active" id="role-surv" onclick="setStatsRole('surv')" data-i="tab_surv">SUPERVIVIENTES</button>
+        <button class="stats-role-btn" id="role-kill" onclick="setStatsRole('kill')" data-i="tab_kill">ASESINOS</button>
+      </div>
       <input class="stats-search" id="stats-search" type="search" autocomplete="off" data-i-ph="stats_search" data-i-label="stats_search" oninput="renderStatsTable()">
       <div class="stats-sort-row">
         <span class="stats-sort-label" data-i="stats_sort">Ordenar:</span>
@@ -189,20 +195,22 @@
 </div>
 
 <!-- Scripts clásicos en orden (sin módulos ES para que funcione abriendo el archivo con doble clic) -->
-<script defer src="data/i18n.js?v=dce77d4b"></script>
+<script defer src="data/i18n.js?v=b70b8dfb"></script>
 <script defer src="data/perks.js?v=df52da90"></script>
-<script defer src="data/survivors.js?v=ee21d96b"></script>
-<script defer src="data/killers.js?v=7047613d"></script>
-<script defer src="js/state.js?v=d174eaa4"></script>
+<script defer src="data/survivors.js?v=9450e95c"></script>
+<script defer src="data/killers.js?v=2f0769f4"></script>
+<script defer src="data/killerperks.js?v=3d1d7941"></script>
+<script defer src="js/state.js?v=8fc8cbea"></script>
 <script defer src="js/audio.js?v=c54fed4b"></script>
-<script defer src="js/storage.js?v=665c1c49"></script>
-<script defer src="js/i18n.js?v=fabd440b"></script>
-<script defer src="js/ui.js?v=d042de69"></script>
+<script defer src="js/storage.js?v=ed297f0f"></script>
+<script defer src="js/i18n.js?v=8f512495"></script>
+<script defer src="js/ui.js?v=48690a15"></script>
 <script defer src="js/survivor.js?v=a554fee7"></script>
-<script defer src="js/killer.js?v=6a4496fb"></script>
-<script defer src="js/stats.js?v=f049f24a"></script>
-<script defer src="js/history.js?v=ed82bea0"></script>
-<script defer src="js/backup.js?v=7e9f169d"></script>
+<script defer src="js/killer.js?v=e875597c"></script>
+<script defer src="js/killerperks.js?v=3b56b229"></script>
+<script defer src="js/stats.js?v=a8b3d504"></script>
+<script defer src="js/history.js?v=bf14e677"></script>
+<script defer src="js/backup.js?v=e899189e"></script>
 <script defer src="js/pwa.js?v=ff90a051"></script>
 <script defer src="js/main.js?v=c2559f0e"></script>
 </body>

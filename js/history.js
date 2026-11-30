@@ -18,10 +18,10 @@ function recordSurvSpin(finalPerks){
   return entry;
 }
 
-function recordKillSpin(idx, modIdx){
+function recordKillSpin(idx, modIdx, perks){
   const entry = pushHistory({
     ts: Date.now(), type: 'kill', killer: killerKey(KILLERS[idx]),
-    mod: useKillerMods ? modIdx : null, outcome: null
+    mod: useKillerMods ? modIdx : null, outcome: null, perks: perks || []
   });
   renderHistory();
   return entry;
@@ -87,8 +87,10 @@ function killRow(e){
   const out = e.outcome === 'win' ? '<span class="hist-out win">&#10003;</span>'
             : e.outcome === 'loss' ? '<span class="hist-out loss">&#10005;</span>'
             : '<span class="hist-out">—</span>';
+  const perks = (e.perks || []).map(killerPerkName).join(' · ');
+  const copy = perks ? `<button class="hist-copy" onclick="copyHistoryEntry(${e.ts},this)" title="${escAttr(t('copy_build'))}" aria-label="${escAttr(t('copy_build'))}">&#10697;</button>` : '';
   return `<li><span class="hist-time">${fmtTime(e.ts)}</span>
-    <span class="hist-body">${killerNameByKey(e.killer)}${mod}</span>${out}</li>`;
+    <span class="hist-body">${killerNameByKey(e.killer)}${mod}${perks ? `<small>${perks}</small>` : ''}</span>${out}${copy}</li>`;
 }
 
 // ── Copiar ──
@@ -126,7 +128,9 @@ async function copyBuild(btn){
 }
 
 async function copyHistoryEntry(ts, btn){
-  const e = spinHistory.find(x => x.ts === ts && x.type === 'surv');
+  const e = spinHistory.find(x => x.ts === ts);
   if(!e) return;
-  flashButton(btn, await copyText(e.perks.map(perkName).join(' · ')));
+  const text = e.type === 'surv' ? e.perks.map(perkName).join(' · ')
+    : `${killerNameByKey(e.killer)}: ${(e.perks || []).map(killerPerkName).join(' · ')}`;
+  flashButton(btn, await copyText(text));
 }

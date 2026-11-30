@@ -101,7 +101,7 @@ button,input{font:inherit;color:inherit;}
 .perk-slot .ptxt{font-size:15px;color:var(--muted);font-style:italic;}
 
 /* ── PANTALLA COMPLETA DEL ASESINO ── */
-.killer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow-y:auto;padding:16px;}
+.killer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;flex-direction:column;align-items:center;justify-content:safe center;cursor:pointer;overflow-y:auto;padding:16px;}
 .killer-overlay.show{display:flex;}
 .killer-overlay-img{max-height:55vh;max-width:340px;object-fit:contain;border:1px solid var(--red2);margin-bottom:20px;}
 .killer-overlay-placeholder{width:220px;height:300px;background:var(--surf);border:1px solid var(--red2);display:flex;align-items:center;justify-content:center;font-size:64px;margin-bottom:20px;}
@@ -134,6 +134,30 @@ button,input{font:inherit;color:inherit;}
 .badge.red{background:rgba(139,26,26,.3);color:var(--red2);border:1px solid var(--red);}
 .badge.orange{background:rgba(196,98,45,.2);color:var(--orange);border:1px solid var(--orange);}
 .badge.green{background:rgba(45,110,45,.3);color:var(--green2);border:1px solid var(--green);}
+
+/* ── PERKS DE ASESINO ── */
+.killer-perks{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:10px;}
+.killer-perks:empty{display:none;}
+.kperk{background:var(--surf2);border:1px solid var(--border);padding:5px 6px;min-height:52px;display:flex;align-items:center;overflow:hidden;min-width:0;text-align:left;}
+.kperk.rolling{border-color:var(--orange);}
+.kperk.done{border-color:var(--red2);}
+.kperk.land{animation:reel-land .28s ease-out;}
+.kperk-body{display:flex;align-items:center;gap:7px;min-width:0;width:100%;}
+.kperk img{width:38px;height:38px;flex-shrink:0;object-fit:contain;}
+.kperk-text{min-width:0;}
+.kperk-name{font-size:12px;font-weight:700;line-height:1.15;color:var(--cream);overflow-wrap:anywhere;}
+.kperk-owner{font-size:10px;color:var(--orange);text-transform:uppercase;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kperk-none{grid-column:1 / -1;text-align:center;color:var(--muted);font-size:13px;}
+#killer-result{min-height:0;padding:10px;}
+#killer-result:has(.empty-msg){min-height:150px;}
+#killer-result .killer-spin-img-box,#killer-result .killer-spin-img-placeholder{width:62px;height:82px;}
+#killer-result .killer-spin-name{font-size:20px;}
+#killer-result .result-actions{margin-top:6px;}
+#killer-result .killer-perks{margin-top:8px;}
+.kperk{max-width:100%;}
+.killer-overlay .killer-perks{max-width:600px;margin-top:16px;cursor:default;}
+.killer-overlay:has(.killer-perks:not(:empty)) .killer-overlay-img{max-height:34vh;}
+.hist-body small{display:block;color:var(--muted);font-size:12px;margin-top:2px;}
 
 /* ── ANIMACIÓN DE CARRETE ── */
 @keyframes reel-in{from{transform:translateY(-70%);opacity:.15;}to{transform:none;opacity:1;}}
@@ -188,6 +212,8 @@ button,input{font:inherit;color:inherit;}
 .stats-sort-label{font-size:12px;color:var(--muted);font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase;}
 .stats-sort-btn{padding:6px 10px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);background:var(--surf);color:var(--muted);transition:all .15s;}
 .stats-sort-btn.active{border-color:var(--orange);color:var(--orange);}
+.stats-role-btn{flex:1;padding:7px 10px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);background:var(--surf);color:var(--muted);}
+.stats-role-btn.active{background:var(--red);border-color:var(--red2);color:var(--cream);}
 .stats-table-wrap{overflow-y:auto;flex:1;margin-bottom:14px;}
 .stats-table{width:100%;border-collapse:collapse;font-size:14px;}
 .stats-table th{position:sticky;top:0;background:var(--surf);color:var(--muted);font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;cursor:pointer;user-select:none;}

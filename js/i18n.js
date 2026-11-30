@@ -19,6 +19,7 @@ function setLang(l){
   renderSurvivors();
   renderKillers();
   if(typeof renderHistory === 'function') renderHistory();
+  if(typeof refreshKillerPerks === 'function') refreshKillerPerks();
 
   if (typeof _survFinalPerks !== 'undefined' && _survFinalPerks.length === 4) {
      _survFinalPerks.forEach((p, i) => {

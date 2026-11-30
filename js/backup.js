@@ -19,8 +19,9 @@ function buildBackup(){
     blocked:   [...blockedKillers].filter(i => KILLERS[i]).map(i => ({ killer: killerKey(KILLERS[i]), mod: blockedMods[i] || null })),
     statsPerks: statsSurvPerks,
     statsMods: statsKillMods,
+    statsKillerPerks,
     history: spinHistory,
-    settings: { generalPerks: useGeneralPerks, killerMods: useKillerMods, lang, sound: soundOn, fast: speedFast }
+    settings: { generalPerks: useGeneralPerks, killerMods: useKillerMods, killerPerks: useKillerPerks, lang, sound: soundOn, fast: speedFast }
   };
 }
 
@@ -51,6 +52,11 @@ function parseBackup(text){
   Object.entries(b.statsPerks || {}).forEach(([id, n]) => {
     if(perkIds.has(id) && isCount(n)) statsPerks[id] = n; else skipped++;
   });
+  const killPerkIds = new Set(KILLER_PERKS.map(p => perkId(p.en)));
+  const statsKiller = {};
+  Object.entries(b.statsKillerPerks || {}).forEach(([id, n]) => {
+    if(killPerkIds.has(id) && isCount(n)) statsKiller[id] = n; else skipped++;
+  });
   const statsMods = {};
   [0,1,2,3,4].forEach(i => { const n = (b.statsMods || {})[i]; statsMods[i] = isCount(n) ? n : 0; });
 
@@ -60,7 +66,8 @@ function parseBackup(text){
     } else if(e && Number.isFinite(e.ts) && e.type === 'kill' && killIdx.has(e.killer)){
       out.push({ ts: e.ts, type: 'kill', killer: e.killer,
         mod: [0,1,2,3,4].includes(e.mod) ? e.mod : null,
-        outcome: ['win','loss'].includes(e.outcome) ? e.outcome : null });
+        outcome: ['win','loss'].includes(e.outcome) ? e.outcome : null,
+        perks: list(e.perks).filter(id => killPerkIds.has(id)).slice(0, 4) });
     } else skipped++;
     return out;
   }, []).slice(0, HISTORY_MAX);
@@ -73,8 +80,9 @@ function parseBackup(text){
   // "skipped" se lee aquí, cuando ya se revisaron todas las listas
   return { skipped, data: {
     survivors, killers,
-    blocked, mods, statsPerks, statsMods, history,
+    blocked, mods, statsPerks, statsMods, statsKiller, history,
     generalPerks: bool(s.generalPerks, useGeneralPerks), killerMods: bool(s.killerMods, useKillerMods),
+    killerPerks: bool(s.killerPerks, useKillerPerks),
     sound: bool(s.sound, soundOn), fast: bool(s.fast, speedFast),
     lang: Object.prototype.hasOwnProperty.call(I18N, s.lang) ? s.lang : lang
   }};
@@ -87,14 +95,16 @@ function applyBackup(d){
   blockedMods = d.mods;
   statsSurvPerks = d.statsPerks;
   statsKillMods = d.statsMods;
+  statsKillerPerks = d.statsKiller;
   spinHistory = d.history;
-  useGeneralPerks = d.generalPerks; useKillerMods = d.killerMods;
+  useGeneralPerks = d.generalPerks; useKillerMods = d.killerMods; useKillerPerks = d.killerPerks;
   soundOn = d.sound; speedFast = d.fast; lang = d.lang;
 
   // lo que estaba en pantalla ya no corresponde a estos datos
   lastKillerResult = null; _curKillEntry = null; _lastWinLossKiller = null;
   _killFinalIdx = null; _killFinalModIdx = null; _killFinalMod = null;
   _survFinalPerks = []; lastSpinPerks = new Set();
+  resetKillerPerks(); _lastKillPerks = new Set();
   document.getElementById('killer-actions').style.display = 'none';
   document.getElementById('surv-result').innerHTML = '<p class="empty-msg" data-i="surv_empty"></p>';
   document.getElementById('killer-result').innerHTML = '<p class="empty-msg" data-i="kill_empty"></p>';

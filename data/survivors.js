@@ -109,5 +109,7 @@ const SURVIVORS = [
     img:"img/survivors/aurora.webp",
     perks:{ es:["Cosechas lo que Siembras", "Grito de Salvación", "Bendición: Determinación"], en:["Fruits of your Labor", "Salvation's Cry", "Boon: Steadfast"], ru:["Плоды вашего труда", "Крик спасения", "Благо: Стойкость"]
     }
-  }
+  },
+  { name:{es:"Sienna Shaw",        en:"Sienna Shaw"},
+    perks:{es:["Furia de la Valquiria","Trauma Compartido","El Mejor Regalo del Mundo"], en:["Valkyrie's Rage","Shared Trauma","Best Gift Ever"]} }
 ];

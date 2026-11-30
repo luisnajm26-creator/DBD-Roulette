@@ -19,11 +19,15 @@ function finishKillerSpin(finalIdx, available, box){
     <div style="margin-top:12px; display:flex; gap:6px; justify-content:center;">
       <span class="badge red" data-i="your_killer">${t('your_killer')}</span>
       ${modBadgeHtml}
-    </div>`;
+    </div>
+    ${useKillerPerks ? `<div class="killer-perks" id="killer-perks"></div>` : ''}
+    ${_killFinalPerks.length ? `<div class="result-actions"><button class="small-btn copy-btn" onclick="copyKillerBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button></div>` : ''}`;
   soundKillerReveal();
   
   if (useKillerMods) {
     setTimeout(()=>showOverlay(finalIdx), 400);
+  } else {
+    startKillerPerkReel();
   }
   
   document.getElementById('killer-actions').style.display='flex';
@@ -67,7 +71,8 @@ function spinKiller(){
     _killFinalModIdx = 0;
     _killFinalMod = "mod_4p";
   }
-  _curKillEntry = recordKillSpin(finalIdx, _killFinalModIdx);
+  const perkIds = rollKillerPerks(useKillerMods ? 4 - _killFinalModIdx : 4);
+  _curKillEntry = recordKillSpin(finalIdx, _killFinalModIdx, perkIds);
   save();
 
   setSpinning(true);
@@ -194,6 +199,7 @@ function finishOverlaySpin() {
   if(badge) badge.textContent = t(MODS_KEYS[_killFinalModIdx]);
   
   soundFinalFanfare();
+  startKillerPerkReel();   // con la modalidad definida se sortean las perks
 }
 
 function skipOverlay(event){
@@ -212,6 +218,7 @@ function closeOverlay(){
 // ══════════════════════════════════════════════════════════════════════════════
 function markWin(){
   if(lastKillerResult===null) return;
+  resetKillerPerks();
   blockedKillers.add(lastKillerResult); 
   
   if (useKillerMods) {
@@ -239,6 +246,7 @@ function markWin(){
 }
 function markLoss(){
   if(lastKillerResult===null) return;
+  resetKillerPerks();
   setKillOutcome('loss');
   const k=KILLERS[lastKillerResult];
   _lastWinLossKiller = lastKillerResult;
@@ -262,6 +270,7 @@ function resetAceches(){
   if(spinning) return;
   if(!confirm(t('confirm_reset'))) return;
   
+  resetKillerPerks();
   blockedKillers.clear(); 
   blockedMods = {}; 
   lastKillerResult=null; _lastWinLossKiller=null; 

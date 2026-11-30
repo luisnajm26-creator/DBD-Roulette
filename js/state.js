@@ -19,6 +19,8 @@ let statsKillMods     = {0:0, 1:0, 2:0, 3:0, 4:0};
 
 let useGeneralPerks   = true;
 let useKillerMods     = true;
+let useKillerPerks    = true;
+let statsKillerPerks  = {};
 
 // Historial de tiradas (más reciente primero, máx. 40). Guarda ids, no textos, para que se traduzca al cambiar de idioma.
 let spinHistory   = [];

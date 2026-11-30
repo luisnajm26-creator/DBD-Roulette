@@ -87,5 +87,7 @@ const KILLERS = [
     alias:{es:"Jason Voorhees", en:"Jason Voorhees"}, img:"img/killers/jason.webp" },
   { name:{es:"El Juicio", en:"The Judgment"},
     alias:{es:"Juicio", en:"Judgment"}, img:"img/killers/judgement.webp" 
-  }
+  },
+  { name:{es:"El Aterrador", en:"The Terrifier"},
+    alias:{es:"Art el Payaso", en:"Art the Clown"}, img:"img/killers/terrifier.webp" }
 ];

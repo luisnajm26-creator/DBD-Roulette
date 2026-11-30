@@ -2,6 +2,19 @@
 // PANEL DE ESTADÍSTICAS — tabla completa de todas las perks
 // ══════════════════════════════════════════════════════════════════════════════
 let _statsSortMode = 'count'; 
+let _statsRole = 'surv';
+
+function buildKillerPerkCatalog(){
+  const owner = (p, l) => { if(!p.owner) return I18N[l].general_perks;
+    const k = KILLERS.find(x => killerKey(x) === p.owner); return k ? k.name[l] : p.owner; };
+  return KILLER_PERKS.map(p => ({ id: perkId(p.en), nameEs: p.es, nameEn: p.en, charEs: owner(p,'es'), charEn: owner(p,'en') }));
+}
+
+function setStatsRole(role){
+  _statsRole = role;
+  ['surv','kill'].forEach(r => document.getElementById('role-'+r).classList.toggle('active', r === role));
+  renderStatsTable();
+}
 
 function buildFullPerkCatalog(){
   const catalog = []; 
@@ -33,12 +46,14 @@ function setSortStats(mode){
 }
 
 function renderStatsTable(){
-  const catalog = buildFullPerkCatalog();
+  const kill = _statsRole === 'kill';
+  const catalog = kill ? buildKillerPerkCatalog() : buildFullPerkCatalog();
+  const counts = kill ? statsKillerPerks : statsSurvPerks;
   const query = norm(document.getElementById('stats-search')?.value || '');
-  const maxCount = Math.max(1, ...Object.values(statsSurvPerks));
-  const totalSpins = Object.values(statsSurvPerks).reduce((a,b)=>a+b, 0);
+  const maxCount = Math.max(1, ...Object.values(counts));
+  const totalSpins = Object.values(counts).reduce((a,b)=>a+b, 0);
   const totalPerks = catalog.length;
-  const seenPerks = catalog.filter(p => (statsSurvPerks[p.id] || 0) > 0).length;
+  const seenPerks = catalog.filter(p => (counts[p.id] || 0) > 0).length;
   const zeroPerks = totalPerks - seenPerks;
 
   const summaryEl = document.getElementById('stats-summary-row');
@@ -54,8 +69,8 @@ function renderStatsTable(){
   });
 
   filtered.sort((a, b) => {
-    const cA = statsSurvPerks[a.id] || 0;
-    const cB = statsSurvPerks[b.id] || 0;
+    const cA = counts[a.id] || 0;
+    const cB = counts[b.id] || 0;
     if(_statsSortMode === 'count')  return cB - cA || a.nameEs.localeCompare(b.nameEs);
     if(_statsSortMode === 'zero')   return cA - cB || a.nameEs.localeCompare(b.nameEs);
     if(_statsSortMode === 'alpha')  return (lang==='es'?a.nameEs:a.nameEn).localeCompare(lang==='es'?b.nameEs:b.nameEn);
@@ -79,7 +94,7 @@ function renderStatsTable(){
   }
 
   tbody.innerHTML = filtered.map(p => {
-    const count = statsSurvPerks[p.id] || 0;
+    const count = counts[p.id] || 0;
     const pct = maxCount > 0 ? (count / maxCount * 100).toFixed(0) : 0;
     const name = lang === 'es' ? p.nameEs : p.nameEn;
     const char = lang === 'es' ? p.charEs : p.charEn;
@@ -129,7 +144,8 @@ function showStats(){
   _statsSortMode = 'count';
   document.querySelectorAll('.stats-sort-btn').forEach(b=>b.classList.remove('active'));
   const sc = document.getElementById('sort-count'); if(sc) sc.classList.add('active');
-  renderStatsTable();
+  // se abre con las perks de la pestaña que se está viendo
+  setStatsRole(document.getElementById('panel-killer').classList.contains('active') ? 'kill' : 'surv');
   document.getElementById('backup-msg').textContent = '';
   document.getElementById('stats-overlay').classList.add('show');
 }
@@ -141,6 +157,7 @@ function closeStats(){
 function resetStats(){
   if(!confirm(t('confirm_clear'))) return;
   statsSurvPerks = {};
+  statsKillerPerks = {};
   statsKillMods = {0:0,1:0,2:0,3:0,4:0};
   save();
   showStats();

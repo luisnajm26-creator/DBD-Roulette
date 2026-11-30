@@ -9,6 +9,8 @@ function save(){
     localStorage.setItem('dbd_blocked_mods', JSON.stringify(blockedMods)); 
     localStorage.setItem('dbd_stats_surv_v2', JSON.stringify(statsSurvPerks));
     localStorage.setItem('dbd_history', JSON.stringify(spinHistory));
+    localStorage.setItem('dbd_stats_killperk', JSON.stringify(statsKillerPerks));
+    localStorage.setItem('dbd_use_kperk', useKillerPerks);
     localStorage.setItem('dbd_stats_kill', JSON.stringify(statsKillMods)); 
     localStorage.setItem('dbd_use_gen', useGeneralPerks); 
     localStorage.setItem('dbd_use_mod', useKillerMods);   
@@ -54,6 +56,8 @@ function load(){
     if(l) lang=l;
     const ug=localStorage.getItem('dbd_use_gen'); if(ug!==null) useGeneralPerks=(ug==='true');
     const um=localStorage.getItem('dbd_use_mod'); if(um!==null) useKillerMods=(um==='true');
+    const kp=localStorage.getItem('dbd_stats_killperk'); if(kp) statsKillerPerks=JSON.parse(kp);
+    const uk=localStorage.getItem('dbd_use_kperk'); if(uk!==null) useKillerPerks=(uk==='true');
     const so=localStorage.getItem('dbd_sound'); if(so!==null) soundOn=(so==='true');
     const sp=localStorage.getItem('dbd_speed'); if(sp!==null) speedFast=(sp==='fast');
   }catch(e){}

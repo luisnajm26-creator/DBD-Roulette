@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 ASSETS = ROOT / "sw-assets.js"
 LINK = re.compile(r'((?:href|src)=")((?:css|js|data)/[^"?]+)(?:\?v=[0-9a-f]+)?(")')
-IMAGE_GLOBS = ("img/thumbs/*/*.webp", "img/perks/*.webp", "img/killers/*.webp")
+IMAGE_GLOBS = ("img/thumbs/*/*.webp", "img/perks/*.webp", "img/killerperks/*.webp", "img/killers/*.webp")
 
 def short_hash(data: bytes) -> str:
     return hashlib.sha1(data).hexdigest()[:8]
@@ -39,11 +39,12 @@ html = LINK.sub(stamp, INDEX.read_text(encoding="utf-8"))
 write_if_changed(INDEX, html)
 
 icons = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "icons").glob("*.png"))
-core = ["./", "index.html", "manifest.webmanifest", *icons]
+fonts = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "fonts").glob("*.woff2"))
+core = ["./", "index.html", "manifest.webmanifest", *icons, *fonts]
 core += [m.group(0).split('"')[1] for m in LINK.finditer(html)]
 images = {p.relative_to(ROOT).as_posix(): short_hash(p.read_bytes())
           for pattern in IMAGE_GLOBS for p in sorted(ROOT.glob(pattern))}
-fixed = b"".join((ROOT / p).read_bytes() for p in ["manifest.webmanifest", *icons])
+fixed = b"".join((ROOT / p).read_bytes() for p in ["manifest.webmanifest", *icons, *fonts])
 index_hash = short_hash(INDEX.read_bytes())
 version = short_hash(index_hash.encode() + fixed + json.dumps(images, sort_keys=True).encode())
 
