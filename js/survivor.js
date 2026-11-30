@@ -157,9 +157,10 @@ function spinSurvivor(){
     <div class="timer-bar-wrap"><div class="timer-bar" id="perk-timer" style="width:100%"></div></div>`;
 
   const k=speedScale();
-  const TOTAL=16000*k, PER=4000*k, TICK=110, start=Date.now();
+  const TOTAL=16000*k, PER=4000*k, TICK=40, start=Date.now();
   revealResult('surv-result');
   const locked=new Set();
+  const nextSwap=[0,0,0,0];
 
   _survInterval=setInterval(()=>{
     const el=Date.now()-start;
@@ -167,17 +168,22 @@ function spinSurvivor(){
     const bar=document.getElementById('perk-timer');
     if(bar) bar.style.width=(100-prog*100)+'%';
 
-    let anyRolling=false;
+    // Carrete: cada ranura cambia a su ritmo y va frenando cuando le toca fijarse
+    const leader=[0,1,2,3].find(i=>!locked.has(i));
     [0,1,2,3].forEach(i=>{
-      if(locked.has(i)) return;
-      anyRolling=true;
+      if(locked.has(i) || el<nextSwap[i]) return;
+      const wait=reelDelay(PER*(i+1)-el, PER);
+      nextSwap[i]=el+wait;
       const rand=allPerks[Math.floor(Math.random()*allPerks.length)];
       const txtEl=document.getElementById('slot-txt-'+i);
       const iconEl=document.getElementById('slot-icon-'+i);
-      if(txtEl) txtEl.textContent=rand?rand.perk[lang]:'...';
-      if(iconEl&&rand) iconEl.innerHTML=`<img src="${rand.img}" onerror="this.style.display='none';this.parentElement.innerHTML='❓'">`;
+      if(txtEl){ txtEl.textContent=rand?rand.perk[lang]:'...'; reelIn(txtEl, wait); }
+      if(iconEl&&rand){
+        iconEl.innerHTML=`<img src="${rand.img}" onerror="this.style.display='none';this.parentElement.innerHTML='❓'">`;
+        reelIn(iconEl.firstElementChild, wait);
+      }
+      if(i===leader) soundRollTick();   // el sonido sigue a la ranura que está por fijarse
     });
-    if(anyRolling) soundRollTick();
 
     [0,1,2,3].forEach(i=>{
       if(locked.has(i)) return;
@@ -185,7 +191,7 @@ function spinSurvivor(){
         locked.add(i);
         const slot=document.getElementById('slot-'+i);
         if(slot){
-          slot.classList.remove('rolling'); slot.classList.add('done');
+          slot.classList.remove('rolling'); slot.classList.add('done','land');
           slot.innerHTML=`
             <div class="perk-icon-box">
               <img src="${finalPerks[i].img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">

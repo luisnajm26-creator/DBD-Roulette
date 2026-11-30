@@ -57,7 +57,13 @@ const I18N = {
     stats_total: "Total apariciones", stats_seen: "Perks vistas", stats_unseen: "Sin aparecer",
     history: "Historial", history_empty: "Aún no hay tiradas.", history_clear: "Borrar historial",
     confirm_history: "¿Borrar el historial de este panel?",
-    copy_build: "Copiar build", copied: "¡Copiado!", copy_failed: "No se pudo copiar"
+    copy_build: "Copiar build", copied: "¡Copiado!", copy_failed: "No se pudo copiar",
+    install_app: "Instalar",
+    backup_title: "Respaldo:", backup_export: "Exportar progreso", backup_import: "Importar progreso",
+    backup_exported: "Respaldo descargado.", backup_imported: "Progreso importado.",
+    backup_partial: "Progreso importado. Se omitieron {n} dato(s) que no se reconocieron.",
+    backup_invalid: "Ese archivo no es un respaldo válido de la ruleta.",
+    backup_confirm: "¿Importar este respaldo? Reemplaza tu progreso actual."
   },
   en: {
     title:"DBD ROULETTE",
@@ -114,6 +120,12 @@ const I18N = {
     stats_total: "Total appearances", stats_seen: "Perks seen", stats_unseen: "Never appeared",
     history: "History", history_empty: "No spins yet.", history_clear: "Clear history",
     confirm_history: "Clear the history of this panel?",
-    copy_build: "Copy build", copied: "Copied!", copy_failed: "Couldn't copy"
+    copy_build: "Copy build", copied: "Copied!", copy_failed: "Couldn't copy",
+    install_app: "Install",
+    backup_title: "Backup:", backup_export: "Export progress", backup_import: "Import progress",
+    backup_exported: "Backup downloaded.", backup_imported: "Progress imported.",
+    backup_partial: "Progress imported. {n} unrecognized item(s) were skipped.",
+    backup_invalid: "That file is not a valid roulette backup.",
+    backup_confirm: "Import this backup? It replaces your current progress."
   }
 };

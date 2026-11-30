@@ -1,0 +1,4 @@
+# Mismos finales de línea en todas partes: los hashes de tools/stamp.py dependen de ello
+* text=auto eol=lf
+*.webp binary
+*.png binary

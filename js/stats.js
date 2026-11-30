@@ -130,6 +130,7 @@ function showStats(){
   document.querySelectorAll('.stats-sort-btn').forEach(b=>b.classList.remove('active'));
   const sc = document.getElementById('sort-count'); if(sc) sc.classList.add('active');
   renderStatsTable();
+  document.getElementById('backup-msg').textContent = '';
   document.getElementById('stats-overlay').classList.add('show');
 }
 

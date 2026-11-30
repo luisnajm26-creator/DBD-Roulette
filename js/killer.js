@@ -113,6 +113,8 @@ function spinKiller(){
       const ae=document.getElementById('kspin-alias'); if(ae) ae.textContent=kAlias(k);
       available.forEach(i=>{ const c=document.getElementById('kcard-'+i); if(c) c.classList.toggle('highlight',i===rand); });
       updateSpinImg(rand);
+      reelIn(document.querySelector('#kspin-img img'), swapEvery);
+      reelIn(ne, swapEvery);
       soundRollTick();
     }
 
@@ -154,30 +156,27 @@ function showOverlay(idx){
   document.getElementById('killer-overlay').classList.add('show');
   
   _overlaySpinning = true;
+  // Ruleta de modalidad: recorre las casillas en orden, frena y cae justo en la elegida
   const TOTAL_MOD = 9000 * speedScale();
-  const TICK_MOD = 120;
-  const startMod = Date.now();
-  let lastModTick = 0;
-
-  _overlayInt = setInterval(()=>{
-    const el = Date.now() - startMod;
-    if(el - lastModTick > TICK_MOD) {
-       lastModTick = el;
-       for(let i=0; i<5; i++) document.getElementById('mod-box-'+i).classList.remove('rolling');
-       const r = Math.floor(Math.random()*5);
-       document.getElementById('mod-box-'+r).classList.add('rolling');
-       soundRollTick();
-    }
-
-    if(el >= TOTAL_MOD) {
-       finishOverlaySpin();
-    }
-  }, TICK_MOD);
+  const delays = [];
+  for(let sum = 0; sum < TOTAL_MOD; ){
+    const d = 90 + 520 * Math.pow(sum / TOTAL_MOD, 3);
+    delays.push(d); sum += d;
+  }
+  let step = 0;
+  const tick = ()=>{
+    // casilla de este paso, contada hacia atrás desde la final
+    const box = ((_killFinalModIdx - (delays.length - 1 - step)) % 5 + 5) % 5;
+    for(let i=0; i<5; i++) document.getElementById('mod-box-'+i).classList.toggle('rolling', i===box);
+    soundRollTick();
+    _overlayInt = setTimeout(step < delays.length - 1 ? tick : finishOverlaySpin, delays[step++]);
+  };
+  tick();
 }
 
 function finishOverlaySpin() {
   if(_overlayInt) {
-     clearInterval(_overlayInt);
+     clearTimeout(_overlayInt);
      _overlayInt = null;
   }
   _overlaySpinning = false;

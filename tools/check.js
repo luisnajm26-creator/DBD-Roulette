@@ -55,6 +55,21 @@ for (const m of read('index.html').matchAll(/(?:href|src)="((?:css|js|data)\/[^"
   if (h !== m[2]) problems.push(`index.html: ${m[1]} tiene ?v=${m[2]} pero debería ser ?v=${h} (ejecuta: python tools/stamp.py)`);
 }
 
+// 5) lista del modo sin internet (sw-assets.js)
+const sw = {};
+new Function('self', read('sw-assets.js'))(sw);
+const sha = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
+if (sw.DBD_INDEX_HASH !== sha('index.html')) problems.push('sw-assets.js no corresponde a index.html (ejecuta: python tools/stamp.py)');
+sw.DBD_CORE.map(p => p.split('?')[0]).filter(p => p !== './').forEach(need);
+Object.entries(sw.DBD_IMAGES).forEach(([p, h]) => {
+  if (!exists(p)) problems.push(`sw-assets.js: falta ${p}`);
+  else if (sha(p) !== h) problems.push(`sw-assets.js: ${p} cambió (ejecuta: python tools/stamp.py)`);
+});
+const offline = p => { if (!sw.DBD_IMAGES[p]) problems.push(`sw-assets.js: no incluye ${p}`); };
+data.SURVIVORS.forEach(s => offline(thumbOf(s.img || `img/survivors/${clean(s.name.en)}.webp`)));
+data.KILLERS.forEach(k => { offline(k.img); offline(thumbOf(k.img)); });
+ids.forEach((_, id) => offline(`img/perks/${id}.webp`));
+
 console.log(`supervivientes ${data.SURVIVORS.length}, asesinos ${data.KILLERS.length}, perks ${ids.size}, archivos de texto ${textFiles.length}`);
 if (problems.length) { console.error('PROBLEMAS:\n - ' + problems.join('\n - ')); process.exit(1); }
 console.log('todo bien');

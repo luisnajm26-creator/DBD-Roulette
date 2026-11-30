@@ -135,6 +135,12 @@ button,input{font:inherit;color:inherit;}
 .badge.orange{background:rgba(196,98,45,.2);color:var(--orange);border:1px solid var(--orange);}
 .badge.green{background:rgba(45,110,45,.3);color:var(--green2);border:1px solid var(--green);}
 
+/* ── ANIMACIÓN DE CARRETE ── */
+@keyframes reel-in{from{transform:translateY(-70%);opacity:.15;}to{transform:none;opacity:1;}}
+@keyframes reel-land{0%{transform:translateY(-10px);}55%{transform:translateY(4px);}100%{transform:none;}}
+.perk-slot.land{animation:reel-land .28s ease-out;}
+.perk-slot .ptxt,.killer-spin-img-box{overflow:hidden;}
+
 /* ── RESULTADO: acciones y historial ── */
 .result-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;}
 .result-actions .badge{margin-top:0;}
@@ -199,6 +205,10 @@ button,input{font:inherit;color:inherit;}
 .stats-bar-fill{height:100%;border-radius:2px;transition:width .3s;}
 .stats-summary{font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;gap:16px;flex-wrap:wrap;}
 .stats-summary span{color:var(--cream);}
+.backup-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.backup-msg{flex:1 0 100%;font-size:13px;color:var(--green2);}
+.backup-msg:empty{display:none;}
+.backup-msg.error{color:var(--red2);}
 .stat-chip{background:var(--surf);border:1px solid var(--border);padding:5px 10px;font-family:'Oswald',sans-serif;text-align:center;}
 .stat-chip b{display:block;font-size:16px;}
 .stat-chip small{color:var(--muted);font-size:12px;}
@@ -239,5 +249,5 @@ button,input{font:inherit;color:inherit;}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *{transition:none !important;}
+  *{transition:none !important;animation:none !important;}
 }

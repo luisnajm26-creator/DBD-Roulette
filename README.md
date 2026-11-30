@@ -25,6 +25,8 @@ Ruleta no oficial para *Dead by Daylight*: sortea **perks de supervivientes** y 
   - Con "Evento Modalidad" se sortea cuántas perks puedes usar: 4 (45 %), 3 (25 %), 2 (15 %), 1 (10 %) o 0 (5 %).
 - **Estadísticas** de qué perks y modalidades han salido, con buscador.
 - **Historial** de tiradas y botón **Copiar build**.
+- **Respaldo:** exporta tu progreso a un archivo e impórtalo en otro navegador o teléfono (en Estadísticas).
+- **Instalable:** desde la web puedes instalarla como app en el teléfono o la PC, y sigue funcionando sin internet.
 - **Buscador** de personajes por nombre o por perk, español e inglés, sin importar acentos.
 - Botones de **silencio** y de **animación rápida**; se usa con teclado (Tab, Enter, Espacio, Esc).
 - Toda la lista de personajes cabe en pantalla sin hacer scroll: la cuadrícula se ajusta sola al tamaño de tu ventana.
@@ -34,6 +36,7 @@ Incluye 54 supervivientes, 44 asesinos y 176 perks. Si el juego añade contenido
 ### Cómo usarla
 
 - **En línea:** abre el link de arriba.
+- **Como app:** en la web usa el botón **Instalar** (si tu navegador lo ofrece) o la opción "Instalar app" / "Agregar a pantalla de inicio" del menú. La primera visita descarga las imágenes (unos 12 MB); después abre sin internet.
 - **Sin internet:** descarga el `.zip` de [Releases](https://github.com/luisnajm26-creator/DBD-Roulette/releases/latest), descomprímelo y abre `index.html` con doble clic. Sin internet usa las fuentes del sistema en lugar de Oswald y Lato.
 - **Tus datos** (personajes elegidos, estadísticas, historial, idioma) se guardan en el navegador, por dirección: lo que guardes en la web no aparece en la copia local ni en otro navegador. Si borras los datos del sitio, se pierden.
 
@@ -44,11 +47,12 @@ No hay paso de compilación: son archivos estáticos (`index.html`, `css/`, `js/
 ```bash
 python -m http.server 8000      # sirve la carpeta en http://localhost:8000
 python tools/make_thumbs.py     # regenera img/thumbs/ (requiere: pip install pillow)
-python tools/stamp.py           # actualiza los ?v= de index.html tras cambiar CSS o JS
+python tools/stamp.py           # actualiza los ?v= de index.html y la lista sin internet (sw-assets.js)
+python tools/make_icons.py      # vuelve a dibujar los iconos de la app
 node tools/check.js             # revisa codificación, imágenes, ids y traducciones
 ```
 
-Antes de publicar cambios en CSS o JS ejecuta `stamp.py` y luego `check.js`: sin el sello, GitHub Pages puede servir copias viejas hasta 10 minutos.
+Antes de publicar cambios (código o imágenes) ejecuta `stamp.py` y luego `check.js`: sin el sello, los navegadores pueden seguir usando copias viejas.
 
 **Agregar un personaje o asesino:** edita `data/survivors.js` o `data/killers.js` y añade las imágenes.
 
@@ -82,6 +86,8 @@ An unofficial roulette for *Dead by Daylight* that picks **survivor perks** and 
   - With "Mod Event" on, it rolls how many perks you may use: 4 (45%), 3 (25%), 2 (15%), 1 (10%) or 0 (5%).
 - **Stats** of which perks and modes have come up, with search.
 - **History** of spins and a **Copy build** button.
+- **Backup:** export your progress to a file and import it on another browser or phone (inside Stats).
+- **Installable:** from the website you can install it as an app on your phone or computer, and it keeps working offline.
 - **Search** characters by name or by perk, in Spanish or English, accent-insensitive.
 - **Mute** and **fast animation** buttons; keyboard friendly (Tab, Enter, Space, Esc).
 - The whole roster fits on screen without scrolling: the grid sizes itself to your window.
@@ -91,6 +97,7 @@ It ships with 54 survivors, 44 killers and 176 perks. If the game adds content t
 ### How to use it
 
 - **Online:** open the link above.
+- **As an app:** on the website use the **Install** button (when your browser offers it) or its "Install app" / "Add to home screen" menu entry. The first visit downloads the images (about 12 MB); after that it opens offline.
 - **Offline:** download the `.zip` from [Releases](https://github.com/luisnajm26-creator/DBD-Roulette/releases/latest), unzip it and double-click `index.html`. Offline it falls back to system fonts instead of Oswald and Lato.
 - **Your data** (selected characters, stats, history, language) is stored in your browser, per address: what you save on the website does not show up in the local copy or in another browser. Clearing site data erases it.
 
@@ -101,11 +108,12 @@ There is no build step: it is plain static files (`index.html`, `css/`, `js/`, `
 ```bash
 python -m http.server 8000      # serves the folder at http://localhost:8000
 python tools/make_thumbs.py     # regenerates img/thumbs/ (needs: pip install pillow)
-python tools/stamp.py           # refreshes the ?v= links in index.html after CSS/JS changes
+python tools/stamp.py           # refreshes the ?v= links in index.html and the offline list (sw-assets.js)
+python tools/make_icons.py      # redraws the app icons
 node tools/check.js             # checks encoding, images, ids and translations
 ```
 
-Before publishing CSS or JS changes run `stamp.py` and then `check.js`: without the stamp, GitHub Pages can serve stale copies for up to 10 minutes.
+Before publishing changes (code or images) run `stamp.py` and then `check.js`: without the stamp, browsers may keep using stale copies.
 
 **Adding a character or killer:** edit `data/survivors.js` or `data/killers.js` and add the images.
 

@@ -33,6 +33,23 @@ function revealResult(id){
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
+// ANIMACIÓN DE CARRETE
+// ══════════════════════════════════════════════════════════════════════════════
+// Milisegundos hasta el siguiente cambio: rápido al principio y cada vez más lento
+// dentro de la última "ventana" antes de detenerse.
+function reelDelay(remaining, windowMs){
+  const near=Math.max(0, Math.min(1, 1 - remaining/windowMs));
+  return 90 + 360*near*near;
+}
+// Reinicia la animación de entrada (el elemento cae desde arriba)
+function reelIn(el, ms){
+  if(!el) return;
+  el.style.animation='none';
+  void el.offsetWidth;
+  el.style.animation=`reel-in ${Math.round(Math.min(ms,260))}ms ease-out`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // BÚSQUEDA (oculta tarjetas sin cambiar sus ids)
 // ══════════════════════════════════════════════════════════════════════════════
 function norm(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(); }
@@ -110,7 +127,9 @@ let _fitQueued=false;
 function scheduleFit(){
   if(_fitQueued) return;
   _fitQueued=true;
-  requestAnimationFrame(()=>{ _fitQueued=false; fitGrid(); });
+  const run=()=>{ if(!_fitQueued) return; _fitQueued=false; fitGrid(); };
+  requestAnimationFrame(run);
+  setTimeout(run, 120);   // por si el navegador aún no está pintando la página
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
