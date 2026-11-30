@@ -10,22 +10,37 @@ const abs = p => new URL(p, self.registration.scope).href;
 const imageKeys = new Map(Object.entries(self.DBD_IMAGES)
   .map(([p, hash]) => [new URL(abs(p)).pathname, abs(p) + '?h=' + hash]));
 
-self.addEventListener('install', event => event.waitUntil((async () => {
-  const core = await caches.open(CORE_CACHE);
-  await core.addAll(self.DBD_CORE.map(p => new Request(abs(p), { cache: 'reload' })));
+// Descarga una imagen y la guarda; devuelve la respuesta
+async function saveImage(cache, key) {
+  const res = await fetch(key, { cache: 'reload' });
+  if (!res.ok) throw new Error(res.status + ' ' + key);
+  await cache.put(key, res.clone());
+  return res;
+}
 
+// Descarga las imágenes que falten. Una que falle no detiene a las demás:
+// se vuelve a intentar en la siguiente visita o cuando se use.
+async function fillImages() {
   const images = await caches.open(IMG_CACHE);
   const have = new Set((await images.keys()).map(r => r.url));
   const missing = [...imageKeys.values()].filter(key => !have.has(key));
   for (let i = 0; i < missing.length; i += 16) {
-    await Promise.all(missing.slice(i, i + 16).map(async key => {
-      const res = await fetch(key, { cache: 'reload' });
-      if (!res.ok) throw new Error(res.status + ' ' + key);
-      await images.put(key, res);
-    }));
+    await Promise.allSettled(missing.slice(i, i + 16).map(key => saveImage(images, key)));
   }
+}
+
+self.addEventListener('install', event => event.waitUntil((async () => {
+  // El código es imprescindible: si falla, la instalación se reintenta completa
+  const core = await caches.open(CORE_CACHE);
+  await core.addAll(self.DBD_CORE.map(p => new Request(abs(p), { cache: 'reload' })));
+  await fillImages();
   await self.skipWaiting();
 })()));
+
+// La página lo pide en cada visita para completar lo que haya quedado pendiente
+self.addEventListener('message', event => {
+  if (event.data === 'fill-images') event.waitUntil(fillImages());
+});
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const name of await caches.keys()) {
@@ -43,10 +58,11 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
 
-  // Imágenes: primero la copia guardada
+  // Imágenes: primero la copia guardada; si no está, se baja y se guarda
   const key = imageKeys.get(new URL(req.url).pathname);
   if (key) {
-    event.respondWith(caches.open(IMG_CACHE).then(c => c.match(key)).then(hit => hit || fetch(req)));
+    event.respondWith(caches.open(IMG_CACHE).then(async c =>
+      (await c.match(key)) || saveImage(c, key).catch(() => fetch(req))));
     return;
   }
 

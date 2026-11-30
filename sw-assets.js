@@ -1,6 +1,6 @@
 // Generado por tools/stamp.py — no editar a mano.
-self.DBD_VERSION = "0b913482";
-self.DBD_INDEX_HASH = "420f7929";
+self.DBD_VERSION = "9a7686b8";
+self.DBD_INDEX_HASH = "250e1ecb";
 self.DBD_CORE = [
  "./",
  "index.html",
@@ -24,7 +24,7 @@ self.DBD_CORE = [
  "js/stats.js?v=f049f24a",
  "js/history.js?v=ed82bea0",
  "js/backup.js?v=7e9f169d",
- "js/pwa.js?v=c19c7a3d",
+ "js/pwa.js?v=ff90a051",
  "js/main.js?v=c2559f0e"
 ];
 self.DBD_IMAGES = {

@@ -14,6 +14,8 @@
   if('serviceWorker' in navigator){
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(e => console.warn('No se pudo preparar el modo sin internet:', e));
+      // completa las imágenes que no se hayan podido bajar en visitas anteriores
+      navigator.serviceWorker.ready.then(reg => reg.active.postMessage('fill-images'));
     });
   }
 
