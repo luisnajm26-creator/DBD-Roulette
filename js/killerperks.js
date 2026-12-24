@@ -102,6 +102,8 @@ function startKillerPerkReel(){
         paintKillerPerk(i, _killFinalPerks[i], false);
         _killPerksShown = i + 1;
         soundPerkLock();
+        const shown = document.getElementById('killer-overlay').classList.contains('show') ? '#overlay-perks' : '#killer-perks';
+        burst(document.querySelector(`${shown} [data-slot="${i}"]`), 12);
       } else if(el >= (next[i] || 0)){
         const wait = reelDelay(per * (i + 1) - el, per);
         next[i] = el + wait;

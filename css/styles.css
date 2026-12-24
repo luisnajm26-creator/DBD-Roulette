@@ -70,9 +70,10 @@ button,input{font:inherit;color:inherit;}
 .kcard:not(.selected):not(.blocked) .kcard-img{filter:grayscale(.5) brightness(.78);}
 .kcard-img{transition:filter .15s;}
 .kcard.blocked{border-color:transparent;background:#0f0f0f;cursor:default;opacity:.35;}
-.kcard.highlight{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.25);}
+.kcard.highlight{border-color:#fff;box-shadow:0 0 18px rgba(255,150,90,.7);}
+body.spinning .kcard.highlight{transform:scale(1.08);z-index:6;}
 .kcard.highlight .kcard-img{filter:none;}
-.kcard.winner{border-color:var(--red2);box-shadow:0 0 20px rgba(192,57,43,.6);}
+.kcard.winner{border-color:var(--red2);box-shadow:0 0 14px rgba(192,57,43,.6);animation:winner-glow 1.6s ease-in-out infinite;}
 .kcard-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;background:var(--surf2);display:block;}
 .kcard-img-placeholder{width:100%;aspect-ratio:3/4;background:var(--surf2);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--border);}
 .kcard-label{padding:4px 2px;font-size:10.5px;line-height:1.2;font-family:'Oswald',sans-serif;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);text-align:center;background:var(--surf);border-top:1px solid var(--border);}
@@ -141,7 +142,7 @@ button,input{font:inherit;color:inherit;}
 .kperk{background:var(--surf2);border:1px solid var(--border);padding:5px 6px;min-height:52px;display:flex;align-items:center;overflow:hidden;min-width:0;text-align:left;}
 .kperk.rolling{border-color:var(--orange);}
 .kperk.done{border-color:var(--red2);}
-.kperk.land{animation:reel-land .28s ease-out;}
+.kperk.land{animation:reel-land .45s ease-out;}
 .kperk-body{display:flex;align-items:center;gap:7px;min-width:0;width:100%;}
 .kperk img{width:38px;height:38px;flex-shrink:0;object-fit:contain;}
 .kperk-text{min-width:0;}
@@ -150,7 +151,8 @@ button,input{font:inherit;color:inherit;}
 .kperk-none{grid-column:1 / -1;text-align:center;color:var(--muted);font-size:13px;}
 #killer-result{min-height:0;padding:10px;}
 #killer-result:has(.empty-msg){min-height:150px;}
-#killer-result .killer-spin-img-box,#killer-result .killer-spin-img-placeholder{width:62px;height:82px;}
+/* el retrato crece con el alto de la ventana para que la columna siga cabiendo sin scroll */
+#killer-result .killer-spin-img-box,#killer-result .killer-spin-img-placeholder{height:clamp(82px,42vh - 210px,240px);width:auto;aspect-ratio:3/4;}
 #killer-result .killer-spin-name{font-size:20px;}
 #killer-result .result-actions{margin-top:6px;}
 #killer-result .killer-perks{margin-top:8px;}
@@ -160,9 +162,31 @@ button,input{font:inherit;color:inherit;}
 .hist-body small{display:block;color:var(--muted);font-size:12px;margin-top:2px;}
 
 /* ── ANIMACIÓN DE CARRETE ── */
-@keyframes reel-in{from{transform:translateY(-70%);opacity:.15;}to{transform:none;opacity:1;}}
-@keyframes reel-land{0%{transform:translateY(-10px);}55%{transform:translateY(4px);}100%{transform:none;}}
-.perk-slot.land{animation:reel-land .28s ease-out;}
+@keyframes reel-in{from{transform:translateY(-80%);opacity:.1;filter:blur(4px);}to{transform:none;opacity:1;filter:none;}}
+@keyframes reel-land{
+  0%{transform:translateY(-14px) scale(1.06);box-shadow:0 0 34px 4px rgba(255,120,60,.9);filter:brightness(2.4);}
+  45%{transform:translateY(4px) scale(.98);}
+  70%{transform:translateY(-2px);filter:none;}
+  100%{transform:none;box-shadow:0 0 0 0 rgba(255,120,60,0);}
+}
+@keyframes finale{0%,100%{transform:none;box-shadow:none;filter:none;}35%{transform:scale(1.035);box-shadow:0 0 26px rgba(192,57,43,.85);filter:brightness(1.5);}}
+.perk-slot.finale{animation:finale .55s ease-out backwards;}
+.ember{position:fixed;width:5px;height:5px;margin:-2px;border-radius:50%;background:#ffb070;box-shadow:0 0 8px 2px rgba(255,90,30,.85);pointer-events:none;z-index:1100;}
+
+/* latido rojo en los bordes mientras gira */
+@keyframes heartbeat{0%,55%,100%{opacity:.25;}12%{opacity:1;}24%{opacity:.4;}34%{opacity:.85;}}
+body.spinning::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:900;box-shadow:inset 0 0 150px rgba(150,15,15,.6);animation:heartbeat 1.15s ease-in-out infinite;}
+
+/* aparición del asesino */
+@keyframes killer-reveal{0%{transform:scale(1.35);filter:brightness(0) blur(8px);}40%{filter:brightness(2.2) sepia(1) saturate(5) hue-rotate(-40deg);}100%{transform:none;filter:none;}}
+@keyframes name-reveal{from{letter-spacing:26px;opacity:0;filter:blur(6px);}}
+@keyframes fade-in{from{opacity:0;}}
+.killer-spin-img-box.reveal img{animation:killer-reveal .7s ease-out;}
+.killer-overlay.show{animation:fade-in .25s ease-out;}
+.killer-overlay.show .killer-overlay-img{animation:killer-reveal 1s ease-out;}
+.killer-overlay.show .killer-overlay-name{animation:name-reveal .8s .15s ease-out backwards;}
+@keyframes winner-glow{50%{box-shadow:0 0 34px rgba(230,70,50,.95);}}
+.perk-slot.land{animation:reel-land .45s ease-out;}
 .perk-slot .ptxt,.killer-spin-img-box{overflow:hidden;}
 
 /* ── RESULTADO: acciones y historial ── */
@@ -285,10 +309,11 @@ button,input{font:inherit;color:inherit;}
 #hud{display:none;}
 .ingame #hud{display:block;pointer-events:none;position:fixed;top:90px;right:16px;width:230px;padding:8px 10px;background:rgba(10,10,10,.62);border:1px solid var(--border);border-top:2px solid var(--red2);}
 .hud-title{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--cream);margin-bottom:4px;}
+.hud-killer{display:block;width:100%;height:150px;object-fit:cover;object-position:top;margin-bottom:6px;}
 .hud-perk{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px;font-weight:700;line-height:1.15;color:var(--cream);text-shadow:0 1px 2px #000;}
 .hud-perk img{width:42px;height:42px;object-fit:contain;flex-shrink:0;}
 .ingame .app{margin:18px auto;max-width:min(1500px,94vw);background:rgba(10,10,10,.68);border:1px solid var(--border);box-shadow:0 0 0 100vmax rgba(0,0,0,.35);}
-.ingame .footer-legal{display:none;}
+.ingame .footer-legal,.ingame:not(.open) body::after{display:none;}
 .ingame .killer-overlay{background:rgba(0,0,0,.78);}
 .ingame .stats-modal-inner{--surf:#141414;--surf2:#1c1c1c;}
 

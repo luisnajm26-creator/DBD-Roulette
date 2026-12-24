@@ -1,6 +1,10 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // KILLER SPIN 
 // ══════════════════════════════════════════════════════════════════════════════
+function killerImgBox(k){
+  return k.img ? `<div class="killer-spin-img-box reveal"><img src="${k.img}" alt="${kName(k)}"></div>` : `<div class="killer-spin-img-placeholder">☠</div>`;
+}
+
 function finishKillerSpin(finalIdx, available, box){
   available.forEach(i=>{ const c=document.getElementById('kcard-'+i); if(c) c.classList.remove('highlight'); });
   const wc=document.getElementById('kcard-'+finalIdx); if(wc) wc.classList.add('winner');
@@ -10,7 +14,7 @@ function finishKillerSpin(finalIdx, available, box){
 
   box.innerHTML=`
     <div class="killer-spin-wrap">
-      ${k.img ? `<div class="killer-spin-img-box"><img src="${k.img}" alt="${kName(k)}"></div>` : `<div class="killer-spin-img-placeholder">☠</div>`}
+      ${killerImgBox(k)}
       <div class="killer-spin-text">
         <div class="killer-spin-name" style="color:var(--cream)">${kName(k)}</div>
         <div class="killer-spin-alias">${kAlias(k)}</div>
@@ -23,6 +27,7 @@ function finishKillerSpin(finalIdx, available, box){
     ${useKillerPerks ? `<div class="killer-perks" id="killer-perks"></div>` : ''}
     ${_killFinalPerks.length ? `<div class="result-actions"><button class="small-btn copy-btn" onclick="copyKillerBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button></div>` : ''}`;
   soundKillerReveal();
+  burst(box.querySelector('.killer-spin-img-box'), 30);
   
   if (useKillerMods) {
     setTimeout(()=>showOverlay(finalIdx), 400);
@@ -159,6 +164,7 @@ function showOverlay(idx){
   if(skipBtn) skipBtn.style.display = 'block'; 
 
   document.getElementById('killer-overlay').classList.add('show');
+  burst(imgWrap, 40);
   
   _overlaySpinning = true;
   // Ruleta de modalidad: recorre las casillas en orden, frena y cae justo en la elegida
@@ -199,6 +205,7 @@ function finishOverlaySpin() {
   if(badge) badge.textContent = t(MODS_KEYS[_killFinalModIdx]);
   
   soundFinalFanfare();
+  burst(document.getElementById('mod-box-'+_killFinalModIdx), 30);
   startKillerPerkReel();   // con la modalidad definida se sortean las perks
 }
 
@@ -236,11 +243,14 @@ function markWin(){
   const k=KILLERS[lastKillerResult];
   _lastWinLossKiller = lastKillerResult;
   document.getElementById('killer-result').innerHTML=`
-    <div style="font-family:'Oswald',sans-serif;text-align:center">
-      <div id="win-loss-kname" class="result-title" style="color:var(--green2)">${kName(k)}</div>
-      <div class="result-sub" data-i="blocked_until">${t('blocked_until')}</div>
-    </div>
-    <span class="badge green" style="margin-top:10px">&#10003; <span data-i="victory">${t('victory')}</span></span>`;
+    <div class="killer-spin-wrap">
+      ${killerImgBox(k)}
+      <div class="killer-spin-text">
+        <div id="win-loss-kname" class="result-title" style="color:var(--green2)">${kName(k)}</div>
+        <div class="result-sub" data-i="blocked_until">${t('blocked_until')}</div>
+        <span class="badge green">&#10003; <span data-i="victory">${t('victory')}</span></span>
+      </div>
+    </div>`;
   document.getElementById('killer-actions').style.display='none';
   lastKillerResult=null;
 }
@@ -253,11 +263,14 @@ function markLoss(){
   const wc=document.getElementById('kcard-'+lastKillerResult);
   if(wc) wc.classList.remove('winner');
   document.getElementById('killer-result').innerHTML=`
-    <div style="font-family:'Oswald',sans-serif;text-align:center">
-      <div id="win-loss-kname" class="result-title" style="color:var(--muted)">${kName(k)}</div>
-      <div class="result-sub" data-i="still_free">${t('still_free')}</div>
-    </div>
-    <span class="badge red" style="margin-top:10px">&#10005; <span data-i="defeat">${t('defeat')}</span></span>`;
+    <div class="killer-spin-wrap">
+      ${killerImgBox(k)}
+      <div class="killer-spin-text">
+        <div id="win-loss-kname" class="result-title" style="color:var(--muted)">${kName(k)}</div>
+        <div class="result-sub" data-i="still_free">${t('still_free')}</div>
+        <span class="badge red">&#10005; <span data-i="defeat">${t('defeat')}</span></span>
+      </div>
+    </div>`;
   document.getElementById('killer-actions').style.display='none';
   lastKillerResult=null;
   _killFinalModIdx=null; _killFinalMod=null;

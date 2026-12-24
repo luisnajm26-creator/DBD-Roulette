@@ -20,6 +20,8 @@ function switchTab(tab){
 
 function setSpinning(val){
   spinning=val;
+  document.body.classList.toggle('spinning', val);
+  if(val) soundSpinStart();
   ['tab-surv','tab-killer','spin-surv-btn','spin-killer-btn'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.disabled=val;
   });
@@ -47,6 +49,25 @@ function reelIn(el, ms){
   el.style.animation='none';
   void el.offsetWidth;
   el.style.animation=`reel-in ${Math.round(Math.min(ms,260))}ms ease-out`;
+}
+
+// Chispas que saltan desde un elemento
+const REDUCED_MOTION = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches:false };
+function burst(el, n){
+  const root=document.documentElement.classList;
+  if(!el || REDUCED_MOTION.matches || (root.contains('ingame') && !root.contains('open'))) return;
+  const r=el.getBoundingClientRect();
+  if(!r.width) return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('i');
+    s.className='ember';
+    s.style.left=(r.left+Math.random()*r.width)+'px';
+    s.style.top=(r.top+Math.random()*r.height)+'px';
+    document.body.appendChild(s);
+    const dx=(Math.random()-.5)*160, dy=-40-Math.random()*130;
+    s.animate([{ transform:'scale(1.4)', opacity:1 }, { transform:`translate(${dx}px,${dy}px) scale(0)`, opacity:0 }],
+      { duration:600+Math.random()*700, easing:'cubic-bezier(.15,.7,.4,1)' }).onfinish=()=>s.remove();
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -268,7 +289,7 @@ function toggleKillerPerks(){
 function toggleSound(){
   soundOn = !soundOn;
   save(); updateSettingButtons();
-  if(soundOn) playTone(660,'triangle',.12,.12);
+  soundPerkLock();
 }
 function toggleSpeed(){
   speedFast = !speedFast;

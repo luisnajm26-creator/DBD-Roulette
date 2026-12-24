@@ -51,7 +51,8 @@ function finishSurvivorSpin(finalPerks, box){
   [0,1,2,3].forEach(i=>{
     const slot=document.getElementById('slot-'+i);
     if(!slot) return;
-    slot.classList.remove('rolling'); slot.classList.add('done');
+    slot.classList.remove('rolling','land'); slot.classList.add('done','finale');
+    slot.style.animationDelay=i*90+'ms';
     slot.innerHTML=`
       <div class="perk-icon-box">
         <img src="${finalPerks[i].img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">
@@ -68,6 +69,7 @@ function finishSurvivorSpin(finalPerks, box){
       <button class="small-btn copy-btn" onclick="copyBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button>
     </div>`);
   soundFinalFanfare();
+  burst(box, 40);
   setHud({ killer:null, perks:finalPerks.filter(p=>p.id).map(p=>({ name:p.perk, img:p.img })) });
   const sb=document.getElementById('skip-surv-btn'); if(sb) sb.style.display='none';
   setSpinning(false);
@@ -204,6 +206,7 @@ function spinSurvivor(){
             </div>`;
         }
         soundPerkLock();
+        burst(slot, 14);
       }
     });
 

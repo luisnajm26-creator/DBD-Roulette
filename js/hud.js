@@ -15,6 +15,7 @@ function renderHud(){
 
   const show = hudOn && !!_hud;
   if(show) document.getElementById('hud').innerHTML =
+    (_hud.killer === null ? '' : `<img class="hud-killer" src="${KILLERS[_hud.killer].img}" alt="">`) +
     `<div class="hud-title">${_hud.killer === null ? t('perks_ready') : kName(KILLERS[_hud.killer])}</div>` +
     (_hud.perks.map(p => `<div class="hud-perk"><img src="${p.img}" alt=""><span>${p.name[lang]}</span></div>`).join('')
       || `<div class="hud-perk">${t('no_perks')}</div>`);
