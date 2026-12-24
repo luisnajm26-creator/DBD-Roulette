@@ -14,6 +14,10 @@ function save(){
     localStorage.setItem('dbd_stats_kill', JSON.stringify(statsKillMods)); 
     localStorage.setItem('dbd_use_gen', useGeneralPerks); 
     localStorage.setItem('dbd_use_mod', useKillerMods);   
+    localStorage.setItem('dbd_loadout', useLoadout);
+    localStorage.setItem('dbd_group', groupMode);
+    localStorage.setItem('dbd_veto', JSON.stringify([...vetoedPerks]));
+    localStorage.setItem('dbd_streak', JSON.stringify(killStreak));
     localStorage.setItem('dbd_lang', lang);
     localStorage.setItem('dbd_sound', soundOn);
     localStorage.setItem('dbd_hud', hudOn);
@@ -59,6 +63,10 @@ function load(){
     const um=localStorage.getItem('dbd_use_mod'); if(um!==null) useKillerMods=(um==='true');
     const kp=localStorage.getItem('dbd_stats_killperk'); if(kp) statsKillerPerks=JSON.parse(kp);
     const uk=localStorage.getItem('dbd_use_kperk'); if(uk!==null) useKillerPerks=(uk==='true');
+    const lo=localStorage.getItem('dbd_loadout'); if(lo!==null) useLoadout=(lo==='true');
+    const gr=localStorage.getItem('dbd_group'); if(gr!==null) groupMode=(gr==='true');
+    const ve=localStorage.getItem('dbd_veto'); if(ve) vetoedPerks=new Set(JSON.parse(ve));
+    const sk=localStorage.getItem('dbd_streak'); if(sk) killStreak=JSON.parse(sk);
     const so=localStorage.getItem('dbd_sound'); if(so!==null) soundOn=(so==='true');
     const hu=localStorage.getItem('dbd_hud'); if(hu!==null) hudOn=(hu==='true');
     const sp=localStorage.getItem('dbd_speed'); if(sp!==null) speedFast=(sp==='fast');

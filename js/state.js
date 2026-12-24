@@ -20,6 +20,10 @@ let statsKillMods     = {0:0, 1:0, 2:0, 3:0, 4:0};
 let useGeneralPerks   = true;
 let useKillerMods     = true;
 let useKillerPerks    = true;
+let useLoadout        = true;   // objeto, add-ons y ofrenda (js/loadout.js)
+let groupMode         = false;  // 4 builds a la vez (js/group.js)
+let vetoedPerks       = new Set();              // ids de perks que no deben salir
+let killStreak        = { now:0, best:0 };      // victorias seguidas con asesinos
 let statsKillerPerks  = {};
 
 // Historial de tiradas (más reciente primero, máx. 40). Guarda ids, no textos, para que se traduzca al cambiar de idioma.

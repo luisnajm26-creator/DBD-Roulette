@@ -14,6 +14,7 @@ function setLang(l){
   document.querySelectorAll('[data-i-title]').forEach(el => { el.title = t(el.dataset.iTitle); });
   document.querySelectorAll('[data-i-ph]').forEach(el => { el.placeholder = t(el.dataset.iPh); });
   document.querySelectorAll('[data-i-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.iLabel)); });
+  document.querySelectorAll('[data-es]').forEach(el => { el.textContent = el.dataset[l]; el.parentElement.title = el.dataset[l]; });
   document.documentElement.lang = l;
 
   renderSurvivors();

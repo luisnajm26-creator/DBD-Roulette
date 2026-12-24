@@ -165,6 +165,8 @@ function updateKillerCount(){
   const active=[...selectedKillers].filter(i=>!blockedKillers.has(i)).length;
   document.getElementById('killer-count').innerHTML=
     active+' <span data-i="available">'+t('available')+'</span>';
+  document.getElementById('killer-streak').textContent =
+    killStreak.best ? `🔥 ${t('streak')}: ${killStreak.now} · ${t('streak_best')}: ${killStreak.best}` : '';
 }
 
 function renderSurvivors(){
@@ -295,28 +297,29 @@ function toggleSpeed(){
   speedFast = !speedFast;
   save(); updateSettingButtons();
 }
+function toggleLoadout(){
+  useLoadout = !useLoadout;
+  save(); updateToggleButtons();
+}
+function toggleGroupMode(){
+  groupMode = !groupMode;
+  save(); updateToggleButtons();
+}
 function updateToggleButtons(){
-  const bg = document.getElementById('btn-toggle-gen');
-  if(bg) {
-     bg.textContent = useGeneralPerks ? t('gen_on') : t('gen_off');
-     bg.style.borderColor = useGeneralPerks ? "var(--purple)" : "var(--muted)";
-     bg.style.color = useGeneralPerks ? "var(--purple)" : "var(--muted)";
-     bg.setAttribute('aria-pressed', useGeneralPerks);
-  }
-  const bm = document.getElementById('btn-toggle-mod');
-  if(bm) {
-     bm.textContent = useKillerMods ? t('mod_on') : t('mod_off');
-     bm.style.borderColor = useKillerMods ? "var(--orange)" : "var(--muted)";
-     bm.style.color = useKillerMods ? "var(--orange)" : "var(--muted)";
-     bm.setAttribute('aria-pressed', useKillerMods);
-  }
-  const bp = document.getElementById('btn-toggle-kperk');
-  if(bp) {
-     bp.textContent = useKillerPerks ? t('kperk_on') : t('kperk_off');
-     bp.style.borderColor = useKillerPerks ? "var(--purple)" : "var(--muted)";
-     bp.style.color = useKillerPerks ? "var(--purple)" : "var(--muted)";
-     bp.setAttribute('aria-pressed', useKillerPerks);
-  }
+  [ // id del botón, estado, textos <clave>_on / <clave>_off, color encendido
+    ['btn-toggle-gen',       useGeneralPerks, 'gen',     'purple'],
+    ['btn-toggle-load-surv', useLoadout,      'loadout', 'orange'],
+    ['btn-toggle-group',     groupMode,       'group',   'orange'],
+    ['btn-toggle-mod',       useKillerMods,   'mod',     'orange'],
+    ['btn-toggle-kperk',     useKillerPerks,  'kperk',   'purple'],
+    ['btn-toggle-load-kill', useLoadout,      'loadout', 'orange']
+  ].forEach(([id, on, key, color]) => {
+    const btn = document.getElementById(id);
+    btn.textContent = t(key + (on ? '_on' : '_off'));
+    btn.style.borderColor = btn.style.color = `var(--${on ? color : 'muted'})`;
+    btn.setAttribute('aria-pressed', on);
+  });
+  updateVetoButtons();
 }
 function updateSettingButtons(){
   const bs=document.getElementById('btn-sound');

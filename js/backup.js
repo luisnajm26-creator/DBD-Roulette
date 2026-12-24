@@ -21,7 +21,9 @@ function buildBackup(){
     statsMods: statsKillMods,
     statsKillerPerks,
     history: spinHistory,
-    settings: { generalPerks: useGeneralPerks, killerMods: useKillerMods, killerPerks: useKillerPerks, lang, sound: soundOn, fast: speedFast }
+    vetoed: [...vetoedPerks],
+    streak: killStreak,
+    settings: { generalPerks: useGeneralPerks, killerMods: useKillerMods, killerPerks: useKillerPerks, loadout: useLoadout, group: groupMode, lang, sound: soundOn, fast: speedFast }
   };
 }
 
@@ -72,6 +74,9 @@ function parseBackup(text){
     return out;
   }, []).slice(0, HISTORY_MAX);
 
+  const vetoed = list(b.vetoed).filter(id => perkIds.has(id) || killPerkIds.has(id) || (skipped++, false));
+  const now = isCount((b.streak || {}).now) ? b.streak.now : 0;
+  const streak = { now, best: Math.max(now, isCount((b.streak || {}).best) ? b.streak.best : 0) };
   const survivors = toIndexes(b.survivors, survIdx);
   const killers = toIndexes(b.killers, killIdx);
 
@@ -80,9 +85,10 @@ function parseBackup(text){
   // "skipped" se lee aquí, cuando ya se revisaron todas las listas
   return { skipped, data: {
     survivors, killers,
-    blocked, mods, statsPerks, statsMods, statsKiller, history,
+    blocked, mods, statsPerks, statsMods, statsKiller, history, vetoed, streak,
     generalPerks: bool(s.generalPerks, useGeneralPerks), killerMods: bool(s.killerMods, useKillerMods),
     killerPerks: bool(s.killerPerks, useKillerPerks),
+    loadout: bool(s.loadout, useLoadout), group: bool(s.group, groupMode),
     sound: bool(s.sound, soundOn), fast: bool(s.fast, speedFast),
     lang: Object.prototype.hasOwnProperty.call(I18N, s.lang) ? s.lang : lang
   }};
@@ -97,13 +103,16 @@ function applyBackup(d){
   statsKillMods = d.statsMods;
   statsKillerPerks = d.statsKiller;
   spinHistory = d.history;
+  vetoedPerks = new Set(d.vetoed);
+  killStreak = d.streak;
+  useLoadout = d.loadout; groupMode = d.group;
   useGeneralPerks = d.generalPerks; useKillerMods = d.killerMods; useKillerPerks = d.killerPerks;
   soundOn = d.sound; speedFast = d.fast; lang = d.lang;
 
   // lo que estaba en pantalla ya no corresponde a estos datos
   lastKillerResult = null; _curKillEntry = null; _lastWinLossKiller = null;
   _killFinalIdx = null; _killFinalModIdx = null; _killFinalMod = null;
-  _survFinalPerks = []; lastSpinPerks = new Set();
+  _survFinalPerks = []; _survLoadout = []; _killLoadout = []; _groupBuilds = null; lastSpinPerks = new Set();
   resetKillerPerks(); _lastKillPerks = new Set();
   document.getElementById('killer-actions').style.display = 'none';
   document.getElementById('surv-result').innerHTML = '<p class="empty-msg" data-i="surv_empty"></p>';

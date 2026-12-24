@@ -20,7 +20,7 @@ function killerPerkName(id){ const p = killerPerkById(id); return p ? p[lang] : 
 
 function killerPerkPool(){
   const owned = new Set([...selectedKillers].filter(i => KILLERS[i]).map(i => killerKey(KILLERS[i])));
-  const usable = KILLER_PERKS.filter(p => p.owner === null || owned.has(p.owner));
+  const usable = KILLER_PERKS.filter(p => (p.owner === null || owned.has(p.owner)) && !vetoedPerks.has(perkId(p.en)));
   const ids = new Set(usable.map(p => perkId(p.en)));
   // La versión general de una perk con licencia no se puede equipar junto con la original
   return usable.filter(p => !(p.replaces && ids.has(p.replaces)));
@@ -78,13 +78,14 @@ function paintKillerPerk(i, p, rolling, wait){
 }
 
 function showKillerHud(){
-  setHud({ killer:_killFinalIdx, perks:_killFinalPerks.map(p => ({ name:p, img:killerPerkIcon(p) })) });
+  setHud({ killer:_killFinalIdx, perks:_killFinalPerks.map(p => ({ es:p.es, en:p.en, img:killerPerkIcon(p) })), loadout:_killLoadout });
 }
 
 function startKillerPerkReel(){
   stopKillerPerkReel();
   _killPerksShown = 0;
-  if(!useKillerPerks) return;
+  showKillerLoadout();
+  if(!useKillerPerks){ if(_killLoadout.length) showKillerHud(); return; }
   const boxes = document.querySelectorAll('.killer-perks');
   const total = _killFinalPerks.length;
   if(!total){
@@ -124,6 +125,6 @@ function refreshKillerPerks(){
 
 async function copyKillerBuild(btn){
   if(!_killFinalPerks.length || _killFinalIdx === null) return;
-  const names = _killFinalPerks.map(p => p[lang]).join(' · ');
+  const names = buildText(_killFinalPerks.map(p => p[lang]), _killLoadout);
   flashButton(btn, await copyText(`${kName(KILLERS[_killFinalIdx])}: ${names}`));
 }

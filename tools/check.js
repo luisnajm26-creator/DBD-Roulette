@@ -32,7 +32,7 @@ for (const f of textFiles) {
 }
 
 // 2) datos e imágenes
-const data = new Function(['data/perks.js', 'data/survivors.js', 'data/killers.js', 'data/killerperks.js'].map(read).join('\n') + '; return {GENERAL_PERKS,SURVIVORS,KILLERS,KILLER_PERKS};')();
+const data = new Function(['data/perks.js', 'data/survivors.js', 'data/killers.js', 'data/killerperks.js', 'data/loadout.js'].map(read).join('\n') + '; return {GENERAL_PERKS,SURVIVORS,KILLERS,KILLER_PERKS,ITEMS,ITEM_ADDONS,KILLER_ADDONS,OFFERINGS};')();
 const clean = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const thumbOf = src => src.replace(/^img\/(killers|survivors)\/(.+?)\.\w+$/, 'img/thumbs/$1/$2.webp');
 const need = p => { if (!exists(p)) problems.push(`falta ${p}`); };
@@ -54,6 +54,13 @@ data.KILLER_PERKS.forEach((p, i) => {
   need(`img/killerperks/${kperkIds[i]}.webp`);
 });
 killerKeys.forEach(k => { const n = data.KILLER_PERKS.filter(p => p.owner === k).length; if (n !== 3) problems.push(`el asesino "${k}" tiene ${n} perks (deberían ser 3)`); });
+
+// objetos, add-ons y ofrendas: icono, ids únicos y add-ons para cada tipo de objeto y cada asesino
+const loadout = [data.ITEMS, data.ITEM_ADDONS, data.KILLER_ADDONS, data.OFFERINGS].flatMap(g => Object.values(g).flat());
+const loadoutIds = loadout.map(([es, en]) => { if (!es) problems.push(`equipo sin nombre en español: ${en}`); return clean(en); });
+loadoutIds.forEach((id, i) => { if (loadoutIds.indexOf(id) !== i) problems.push(`equipo repetido: ${loadout[i][1]}`); need(`img/loadout/${id}.webp`); });
+Object.keys(data.ITEMS).forEach(k => { if (!((data.ITEM_ADDONS[k] || []).length > 1)) problems.push(`faltan add-ons para el objeto "${k}"`); });
+killerKeys.forEach(k => { if (!((data.KILLER_ADDONS[k] || []).length > 1)) problems.push(`faltan add-ons del asesino "${k}"`); });
 
 // 3) traducciones: las mismas claves en es y en
 const I18N = new Function(read('data/i18n.js') + '; return I18N;')();
@@ -82,7 +89,8 @@ data.SURVIVORS.forEach(s => offline(thumbOf(s.img || `img/survivors/${clean(s.na
 data.KILLERS.forEach(k => { offline(k.img); offline(thumbOf(k.img)); });
 ids.forEach((_, id) => offline(`img/perks/${id}.webp`));
 kperkIds.forEach(id => offline(`img/killerperks/${id}.webp`));
+loadoutIds.forEach(id => offline(`img/loadout/${id}.webp`));
 
-console.log(`supervivientes ${data.SURVIVORS.length}, asesinos ${data.KILLERS.length}, perks ${ids.size}, perks de asesino ${kperkIds.length}, archivos de texto ${textFiles.length}`);
+console.log(`supervivientes ${data.SURVIVORS.length}, asesinos ${data.KILLERS.length}, perks ${ids.size}, perks de asesino ${kperkIds.length}, equipo ${loadoutIds.length}, archivos de texto ${textFiles.length}`);
 if (problems.length) { console.error('PROBLEMAS:\n - ' + problems.join('\n - ')); process.exit(1); }
 console.log('todo bien');

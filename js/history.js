@@ -13,7 +13,9 @@ function pushHistory(entry){
 
 // finalPerks: las 4 ranuras; las vacías no tienen id y no se guardan
 function recordSurvSpin(finalPerks){
-  const entry = pushHistory({ ts: Date.now(), type: 'surv', perks: finalPerks.filter(p => p.id).map(p => p.id) });
+  // ts identifica cada entrada: las builds de un grupo se guardan en el mismo milisegundo
+  const ts = Math.max(Date.now(), spinHistory.length ? spinHistory[0].ts + 1 : 0);
+  const entry = pushHistory({ ts, type: 'surv', perks: finalPerks.filter(p => p.id).map(p => p.id) });
   renderHistory();
   return entry;
 }
@@ -124,7 +126,7 @@ function flashButton(btn, ok){
 
 async function copyBuild(btn){
   const names = _survFinalPerks.filter(p => p.id).map(p => p.perk[lang]);
-  flashButton(btn, await copyText(names.join(' · ')));
+  flashButton(btn, await copyText(buildText(names, _survLoadout)));
 }
 
 async function copyHistoryEntry(ts, btn){

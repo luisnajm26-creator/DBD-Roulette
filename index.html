@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css?v=00a963be">
-<link rel="stylesheet" href="css/styles.css?v=e6cc1538">
+<link rel="stylesheet" href="css/styles.css?v=0893d465">
 </head>
 <body>
 
@@ -86,8 +86,11 @@
         <button class="spin-btn" id="spin-surv-btn" onclick="spinSurvivor()">&#127922; <span data-i="spin_perks">GIRAR PERKS</span></button>
         <button class="small-btn skip-btn" id="skip-surv-btn" onclick="skipSurvivor()" style="display:none">&#9654; <span data-i="skip">SALTAR</span></button>
       </div>
-      <div class="actions-row">
-        <button id="btn-toggle-gen" class="small-btn tog purple" onclick="toggleGeneralPerks()">Perks Generales: ON</button>
+      <div class="toggles">
+        <button id="btn-toggle-gen" class="small-btn" onclick="toggleGeneralPerks()">Perks Generales: ON</button>
+        <button id="btn-toggle-load-surv" class="small-btn" onclick="toggleLoadout()"></button>
+        <button id="btn-toggle-group" class="small-btn" onclick="toggleGroupMode()"></button>
+        <button id="btn-veto-surv" class="small-btn" onclick="showStats()"></button>
       </div>
       <details class="history">
         <summary><span data-i="history">Historial</span> <span class="hist-count" id="surv-history-count"></span></summary>
@@ -103,6 +106,7 @@
       <div class="section-title" data-i="kill_title">Asesinos disponibles</div>
       <div class="info-row">
         <span data-i="kill_hint">Tachados = ya jugados con victoria</span>
+        <span id="killer-streak"></span>
         <span id="killer-count">0 <span data-i="available">disponibles</span></span>
       </div>
       <div class="tools-row">
@@ -128,9 +132,11 @@
         <button class="spin-btn" id="spin-killer-btn" onclick="spinKiller()">&#127922; <span data-i="spin_killer">GIRAR ASESINO</span></button>
         <button class="small-btn skip-btn" id="skip-killer-btn" onclick="skipKiller()" style="display:none">&#9654; <span data-i="skip">SALTAR</span></button>
       </div>
-      <div class="actions-row">
-        <button id="btn-toggle-mod" class="small-btn tog" onclick="toggleKillerMods()">Evento Modalidad: ON</button>
-        <button id="btn-toggle-kperk" class="small-btn tog purple" onclick="toggleKillerPerks()">Perks asesino: ON</button>
+      <div class="toggles">
+        <button id="btn-toggle-mod" class="small-btn" onclick="toggleKillerMods()">Evento Modalidad: ON</button>
+        <button id="btn-toggle-kperk" class="small-btn" onclick="toggleKillerPerks()">Perks asesino: ON</button>
+        <button id="btn-toggle-load-kill" class="small-btn" onclick="toggleLoadout()"></button>
+        <button id="btn-veto-kill" class="small-btn" onclick="showStats()"></button>
       </div>
       <details class="history">
         <summary><span data-i="history">Historial</span> <span class="hist-count" id="kill-history-count"></span></summary>
@@ -169,6 +175,7 @@
         <button class="stats-sort-btn active" id="sort-count" onclick="setSortStats('count')" data-i="sort_count">Más usadas</button>
         <button class="stats-sort-btn" id="sort-zero" onclick="setSortStats('zero')" data-i="sort_zero">Sin uso primero</button>
         <button class="stats-sort-btn" id="sort-alpha" onclick="setSortStats('alpha')">A → Z</button>
+        <button class="stats-sort-btn" id="sort-veto" onclick="setSortStats('veto')" data-i="sort_veto">Vetadas primero</button>
       </div>
       <div class="stats-summary" id="stats-summary-row"></div>
     </div>
@@ -179,6 +186,7 @@
           <tr>
             <th style="width:60px" onclick="setSortStats('count')">#</th>
             <th onclick="setSortStats('alpha')" data-i="th_perk">PERK</th>
+            <th style="width:64px" onclick="setSortStats('veto')" data-i="th_veto">VETAR</th>
           </tr>
         </thead>
         <tbody id="stats-tbody"></tbody>
@@ -201,23 +209,27 @@
 </div>
 
 <!-- Scripts clásicos en orden (sin módulos ES para que funcione abriendo el archivo con doble clic) -->
-<script defer src="data/i18n.js?v=d506c09d"></script>
+<script defer src="data/i18n.js?v=9216d751"></script>
 <script defer src="data/perks.js?v=df52da90"></script>
 <script defer src="data/survivors.js?v=9450e95c"></script>
 <script defer src="data/killers.js?v=2f0769f4"></script>
 <script defer src="data/killerperks.js?v=3d1d7941"></script>
-<script defer src="js/state.js?v=3c5c950f"></script>
+<script defer src="data/loadout.js?v=1f00ba09"></script>
+<script defer src="js/state.js?v=3eedb81b"></script>
 <script defer src="js/audio.js?v=4bcc9a02"></script>
-<script defer src="js/storage.js?v=f2fe654f"></script>
-<script defer src="js/i18n.js?v=e6cd15f7"></script>
-<script defer src="js/ui.js?v=0bf98fec"></script>
-<script defer src="js/hud.js?v=d006cc50"></script>
-<script defer src="js/survivor.js?v=15edbbab"></script>
-<script defer src="js/killer.js?v=507b9c2c"></script>
-<script defer src="js/killerperks.js?v=3b690f63"></script>
-<script defer src="js/stats.js?v=a8b3d504"></script>
-<script defer src="js/history.js?v=bf14e677"></script>
-<script defer src="js/backup.js?v=e899189e"></script>
+<script defer src="js/storage.js?v=f0807be8"></script>
+<script defer src="js/i18n.js?v=8a2b33f0"></script>
+<script defer src="js/ui.js?v=38ed7b9d"></script>
+<script defer src="js/hud.js?v=5e71aa45"></script>
+<script defer src="js/loadout.js?v=6ddd3849"></script>
+<script defer src="js/group.js?v=fe0f3236"></script>
+<script defer src="js/veto.js?v=ae3fb8f7"></script>
+<script defer src="js/survivor.js?v=e38cb772"></script>
+<script defer src="js/killer.js?v=a2dc0879"></script>
+<script defer src="js/killerperks.js?v=ac8e2bde"></script>
+<script defer src="js/stats.js?v=eb097f68"></script>
+<script defer src="js/history.js?v=5b2cb70e"></script>
+<script defer src="js/backup.js?v=725db58d"></script>
 <script defer src="js/pwa.js?v=ff90a051"></script>
 <script defer src="js/main.js?v=9ecec0d8"></script>
 </body>

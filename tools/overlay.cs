@@ -157,7 +157,8 @@ class Overlay : Form
         AppDomain.CurrentDomain.AssemblyResolve += delegate(object s, ResolveEventArgs e)
         {
             string file = Path.Combine(libs, new AssemblyName(e.Name).Name + ".dll");
-            return File.Exists(file) ? Assembly.LoadFrom(file) : null;
+            // Unsafe: LoadFrom rechaza las bibliotecas que Windows marca como descargadas de internet
+            return File.Exists(file) ? Assembly.UnsafeLoadFrom(file) : null;
         };
         Run();
     }

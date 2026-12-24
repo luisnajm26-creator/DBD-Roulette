@@ -18,13 +18,11 @@ function finishKillerSpin(finalIdx, available, box){
       <div class="killer-spin-text">
         <div class="killer-spin-name" style="color:var(--cream)">${kName(k)}</div>
         <div class="killer-spin-alias">${kAlias(k)}</div>
+        ${modBadgeHtml}
       </div>
     </div>
-    <div style="margin-top:12px; display:flex; gap:6px; justify-content:center;">
-      <span class="badge red" data-i="your_killer">${t('your_killer')}</span>
-      ${modBadgeHtml}
-    </div>
     ${useKillerPerks ? `<div class="killer-perks" id="killer-perks"></div>` : ''}
+    <div id="killer-loadout"></div>
     ${_killFinalPerks.length ? `<div class="result-actions"><button class="small-btn copy-btn" onclick="copyKillerBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button></div>` : ''}`;
   soundKillerReveal();
   burst(box.querySelector('.killer-spin-img-box'), 30);
@@ -77,6 +75,7 @@ function spinKiller(){
     _killFinalMod = "mod_4p";
   }
   const perkIds = rollKillerPerks(useKillerMods ? 4 - _killFinalModIdx : 4);
+  _killLoadout = rollLoadout(KILLERS[finalIdx], _killFinalModIdx < 4);   // la modalidad 0P tampoco permite add-ons
   _curKillEntry = recordKillSpin(finalIdx, _killFinalModIdx, perkIds);
   save();
 
@@ -227,6 +226,8 @@ function markWin(){
   if(lastKillerResult===null) return;
   resetKillerPerks();
   blockedKillers.add(lastKillerResult); 
+  killStreak.now++;
+  killStreak.best = Math.max(killStreak.best, killStreak.now);
   
   if (useKillerMods) {
     let shortMod = "4 PERKS";
@@ -257,7 +258,9 @@ function markWin(){
 function markLoss(){
   if(lastKillerResult===null) return;
   resetKillerPerks();
+  killStreak.now = 0;
   setKillOutcome('loss');
+  save(); updateKillerCount();
   const k=KILLERS[lastKillerResult];
   _lastWinLossKiller = lastKillerResult;
   const wc=document.getElementById('kcard-'+lastKillerResult);

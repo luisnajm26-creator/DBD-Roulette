@@ -39,7 +39,7 @@ function buildFullPerkCatalog(){
 function setSortStats(mode){
   _statsSortMode = mode;
   document.querySelectorAll('.stats-sort-btn').forEach(b => b.classList.remove('active'));
-  const btnMap = { count:'sort-count', zero:'sort-zero', alpha:'sort-alpha' };
+  const btnMap = { count:'sort-count', zero:'sort-zero', alpha:'sort-alpha', veto:'sort-veto' };
   const btn = document.getElementById(btnMap[mode]);
   if(btn) btn.classList.add('active');
   renderStatsTable();
@@ -72,6 +72,7 @@ function renderStatsTable(){
     const cA = counts[a.id] || 0;
     const cB = counts[b.id] || 0;
     if(_statsSortMode === 'count')  return cB - cA || a.nameEs.localeCompare(b.nameEs);
+    if(_statsSortMode === 'veto')   return vetoedPerks.has(b.id) - vetoedPerks.has(a.id) || a.nameEs.localeCompare(b.nameEs);
     if(_statsSortMode === 'zero')   return cA - cB || a.nameEs.localeCompare(b.nameEs);
     if(_statsSortMode === 'alpha')  return (lang==='es'?a.nameEs:a.nameEn).localeCompare(lang==='es'?b.nameEs:b.nameEn);
     return 0;
@@ -89,7 +90,7 @@ function renderStatsTable(){
   if(!tbody) return;
 
   if(filtered.length === 0){
-    tbody.innerHTML = `<tr><td colspan="2" style="color:var(--muted);text-align:center;padding:20px;">${t('stats_empty')}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:20px;">${t('stats_empty')}</td></tr>`;
     return;
   }
 
@@ -102,13 +103,15 @@ function renderStatsTable(){
                      count <= maxCount*0.25 ? 'var(--muted)' :
                      count <= maxCount*0.5  ? 'var(--cream)' :
                      count <= maxCount*0.75 ? 'var(--orange)' : 'var(--red2)';
-    return `<tr>
+    const veto = vetoedPerks.has(p.id);
+    return `<tr${veto ? ' class="vetoed"' : ''}>
       <td class="count-cell ${countColor(count)}">${count}</td>
       <td>
         <div>${name}</div>
         <div class="stats-perk-char">${char}</div>
         <div class="stats-bar"><div class="stats-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
       </td>
+      <td><button class="veto-btn" aria-pressed="${veto}" title="${escAttr(t('veto_title'))}" aria-label="${escAttr(t('veto_title') + ': ' + name)}" onclick="toggleVeto('${p.id}',this)">&#128683;</button></td>
     </tr>`;
   }).join('');
 }
@@ -159,6 +162,7 @@ function resetStats(){
   statsSurvPerks = {};
   statsKillerPerks = {};
   statsKillMods = {0:0,1:0,2:0,3:0,4:0};
-  save();
+  killStreak = { now:0, best:0 };
+  save(); updateKillerCount();
   showStats();
 }

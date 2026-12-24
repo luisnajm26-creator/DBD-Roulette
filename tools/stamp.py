@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 ASSETS = ROOT / "sw-assets.js"
 LINK = re.compile(r'((?:href|src)=")((?:css|js|data)/[^"?]+)(?:\?v=[0-9a-f]+)?(")')
-IMAGE_GLOBS = ("img/thumbs/*/*.webp", "img/perks/*.webp", "img/killerperks/*.webp", "img/killers/*.webp")
+IMAGE_GLOBS = ("img/thumbs/*/*.webp", "img/perks/*.webp", "img/killerperks/*.webp", "img/killers/*.webp", "img/loadout/*.webp")
 
 def short_hash(data: bytes) -> str:
     return hashlib.sha1(data).hexdigest()[:8]

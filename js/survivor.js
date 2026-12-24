@@ -16,6 +16,7 @@ function buildPerkPool(pool){
     if(seen.has(perkEn)) return;
     seen.add(perkEn);
     const id = perkId(perkEn);
+    if(vetoedPerks.has(id)) return;
     const baseWeight = ESCAPE_PERKS.has(perkEn) ? 2 : 1;
     const timesSeen = statsSurvPerks[id] || 0;
     const allCounts = Object.values(statsSurvPerks);
@@ -47,49 +48,8 @@ function buildPerkPool(pool){
   return all;
 }
 
-function finishSurvivorSpin(finalPerks, box){
-  [0,1,2,3].forEach(i=>{
-    const slot=document.getElementById('slot-'+i);
-    if(!slot) return;
-    slot.classList.remove('rolling','land'); slot.classList.add('done','finale');
-    slot.style.animationDelay=i*90+'ms';
-    slot.innerHTML=`
-      <div class="perk-icon-box">
-        <img src="${finalPerks[i].img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">
-      </div>
-      <div class="perk-info">
-        <div class="pname" data-perk-idx="${i}">${finalPerks[i].perk[lang]}</div>
-        <div class="pchar" data-char-idx="${i}">${finalPerks[i].char[lang]}</div>
-      </div>`;
-  });
-  const tw=document.getElementById('perk-timer');
-  if(tw) tw.closest('.timer-bar-wrap').remove();
-  box.insertAdjacentHTML('beforeend',`<div class="result-actions">
-      <span class="badge orange" data-i="perks_ready">${t('perks_ready')}</span>
-      <button class="small-btn copy-btn" onclick="copyBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button>
-    </div>`);
-  soundFinalFanfare();
-  burst(box, 40);
-  setHud({ killer:null, perks:finalPerks.filter(p=>p.id).map(p=>({ name:p.perk, img:p.img })) });
-  const sb=document.getElementById('skip-surv-btn'); if(sb) sb.style.display='none';
-  setSpinning(false);
-}
-
-function skipSurvivor(){
-  if(!spinning || !_survInterval) return;
-  clearInterval(_survInterval); _survInterval=null;
-  finishSurvivorSpin(_survFinalPerks, document.getElementById('surv-result'));
-}
-
-function spinSurvivor(){
-  if(spinning) return;
-  const pool=[...selectedSurvivors];
-  const allPerks=buildPerkPool(pool);
-  if(!allPerks.length){
-    document.getElementById('surv-result').innerHTML=`<p class="empty-msg">${t('surv_empty')}</p>`;
-    return;
-  }
-
+// Sortea las 4 ranuras de una build (de 2 a 4 perks; el resto quedan vacías)
+function drawSurvivorBuild(allPerks){
   let numPerks = 4;
   const rnd = Math.random() * 100;
   if(rnd <= 5) {
@@ -136,7 +96,58 @@ function spinSurvivor(){
     });
   }
 
-  _survFinalPerks = finalPerks.sort(() => Math.random() - 0.5);
+  return finalPerks.sort(() => Math.random() - 0.5);
+}
+
+function finishSurvivorSpin(finalPerks, box){
+  [0,1,2,3].forEach(i=>{
+    const slot=document.getElementById('slot-'+i);
+    if(!slot) return;
+    slot.classList.remove('rolling','land'); slot.classList.add('done','finale');
+    slot.style.animationDelay=i*90+'ms';
+    slot.innerHTML=`
+      <div class="perk-icon-box">
+        <img src="${finalPerks[i].img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">
+      </div>
+      <div class="perk-info">
+        <div class="pname" data-perk-idx="${i}">${finalPerks[i].perk[lang]}</div>
+        <div class="pchar" data-char-idx="${i}">${finalPerks[i].char[lang]}</div>
+      </div>`;
+  });
+  const tw=document.getElementById('perk-timer');
+  if(tw) tw.closest('.timer-bar-wrap').remove();
+  box.insertAdjacentHTML('beforeend',`${cellRow(_survLoadout)}<div class="result-actions">
+      <span class="badge orange" data-i="perks_ready">${t('perks_ready')}</span>
+      <button class="small-btn copy-btn" onclick="copyBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button>
+    </div>`);
+  soundFinalFanfare();
+  burst(box, 40);
+  setHud({ killer:null, perks:finalPerks.filter(p=>p.id).map(perkCell), loadout:_survLoadout });
+  const sb=document.getElementById('skip-surv-btn'); if(sb) sb.style.display='none';
+  setSpinning(false);
+}
+
+function skipSurvivor(){
+  if(!spinning || !_survInterval) return;
+  if(_groupBuilds){ finishGroupSpin(); return; }
+  clearInterval(_survInterval); _survInterval=null;
+  finishSurvivorSpin(_survFinalPerks, document.getElementById('surv-result'));
+}
+
+function spinSurvivor(){
+  if(spinning) return;
+  const pool=[...selectedSurvivors];
+  const allPerks=buildPerkPool(pool);
+  if(!allPerks.length){
+    document.getElementById('surv-result').innerHTML=`<p class="empty-msg">${t('surv_empty')}</p>`;
+    return;
+  }
+
+  if(groupMode){ spinGroup(allPerks); return; }
+  _groupBuilds = null;
+  const finalPerks = drawSurvivorBuild(allPerks);
+  _survFinalPerks = finalPerks;
+  _survLoadout = rollLoadout(null, true);
   lastSpinPerks = new Set(finalPerks.map(p => p.perk.en).filter(en => en !== I18N.en.empty_slot));
 
   finalPerks.forEach(p => {
