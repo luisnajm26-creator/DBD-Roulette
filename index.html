@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/fonts.css?v=00a963be">
-<link rel="stylesheet" href="css/styles.css?v=54dea846">
+<link rel="stylesheet" href="css/styles.css?v=d0e595bd">
 </head>
 <body>
 
@@ -45,6 +45,9 @@
       <button class="icon-btn" id="btn-speed" onclick="toggleSpeed()" aria-pressed="false"><span aria-hidden="true">&#9889;</span> <span class="lbl" id="speed-lbl">Normal</span></button>
       <button class="icon-btn" id="btn-sound" onclick="toggleSound()" aria-pressed="true"><span id="sound-ic" aria-hidden="true">&#128266;</span> <span class="lbl" id="sound-lbl">Sonido</span></button>
       <button class="icon-btn" id="btn-install" onclick="installApp()" data-i-title="install_app" hidden><span aria-hidden="true">&#128242;</span> <span class="lbl" data-i="install_app">Instalar</span></button>
+      <button class="icon-btn ingame-only" id="btn-hud" onclick="toggleHud()"><span class="lbl" id="hud-lbl"></span></button>
+      <span class="ingame-only hint" data-i="exit_hint"></span>
+      <button class="icon-btn accent ingame-only" onclick="chrome.webview.postMessage('exit')"><span aria-hidden="true">&#10005;</span> <span class="lbl" data-i="exit_app">Cerrar</span></button>
       <div class="lang-group" role="group" aria-label="Idioma">
         <button class="lang-btn active" onclick="setLang('es')">ES</button>
         <button class="lang-btn" onclick="setLang('en')">EN</button>
@@ -145,6 +148,9 @@
   </footer>
 </div>
 
+<!-- PERKS EN LA ESQUINA (solo en DBD-Ruleta.exe) -->
+<div id="hud"></div>
+
 <!-- MODAL DE ESTADÍSTICAS -->
 <div class="killer-overlay" id="stats-overlay" onclick="closeStats()" role="dialog" aria-modal="true" aria-labelledby="stats-title">
   <div class="stats-modal-inner" onclick="event.stopPropagation()">
@@ -195,23 +201,24 @@
 </div>
 
 <!-- Scripts clásicos en orden (sin módulos ES para que funcione abriendo el archivo con doble clic) -->
-<script defer src="data/i18n.js?v=b70b8dfb"></script>
+<script defer src="data/i18n.js?v=d506c09d"></script>
 <script defer src="data/perks.js?v=df52da90"></script>
 <script defer src="data/survivors.js?v=9450e95c"></script>
 <script defer src="data/killers.js?v=2f0769f4"></script>
 <script defer src="data/killerperks.js?v=3d1d7941"></script>
-<script defer src="js/state.js?v=8fc8cbea"></script>
+<script defer src="js/state.js?v=3c5c950f"></script>
 <script defer src="js/audio.js?v=c54fed4b"></script>
-<script defer src="js/storage.js?v=ed297f0f"></script>
-<script defer src="js/i18n.js?v=8f512495"></script>
+<script defer src="js/storage.js?v=f2fe654f"></script>
+<script defer src="js/i18n.js?v=e6cd15f7"></script>
 <script defer src="js/ui.js?v=48690a15"></script>
-<script defer src="js/survivor.js?v=a554fee7"></script>
+<script defer src="js/hud.js?v=05b14c2c"></script>
+<script defer src="js/survivor.js?v=0e2a093f"></script>
 <script defer src="js/killer.js?v=e875597c"></script>
-<script defer src="js/killerperks.js?v=3b56b229"></script>
+<script defer src="js/killerperks.js?v=f09067b8"></script>
 <script defer src="js/stats.js?v=a8b3d504"></script>
 <script defer src="js/history.js?v=bf14e677"></script>
 <script defer src="js/backup.js?v=e899189e"></script>
 <script defer src="js/pwa.js?v=ff90a051"></script>
-<script defer src="js/main.js?v=c2559f0e"></script>
+<script defer src="js/main.js?v=9ecec0d8"></script>
 </body>
 </html>

@@ -58,6 +58,7 @@ function setLang(l){
   if(typeof updateToggleButtons === 'function') {
      updateToggleButtons();
      updateSettingButtons();
+     renderHud();
   }
 
   try{ localStorage.setItem('dbd_lang', l); }catch(e){}

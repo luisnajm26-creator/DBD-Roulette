@@ -68,6 +68,7 @@ function finishSurvivorSpin(finalPerks, box){
       <button class="small-btn copy-btn" onclick="copyBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button>
     </div>`);
   soundFinalFanfare();
+  setHud({ killer:null, perks:finalPerks.filter(p=>p.id).map(p=>({ name:p.perk, img:p.img })) });
   const sb=document.getElementById('skip-surv-btn'); if(sb) sb.style.display='none';
   setSpinning(false);
 }
@@ -140,6 +141,7 @@ function spinSurvivor(){
     if(p.id) statsSurvPerks[p.id] = (statsSurvPerks[p.id] || 0) + 1;
   });
   recordSurvSpin(finalPerks);
+  setHud(null);
   save();
 
   setSpinning(true);

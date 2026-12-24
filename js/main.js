@@ -1,6 +1,11 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════════════════════════════════
+// Dentro del programa DBD-Ruleta.exe (tools/overlay.cs) la página es una capa translúcida sobre el juego
+if(window.chrome && chrome.webview){
+  document.documentElement.classList.add('ingame');
+  FIT.bottomPad = 44;   // deja ver el borde inferior del panel
+}
 load();
 if(_statsMigrated) save();   // guarda las estadísticas migradas a ids (la clave antigua queda de respaldo)
 setLang(lang);

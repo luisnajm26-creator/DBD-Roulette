@@ -60,6 +60,7 @@ function resetKillerPerks(){
   stopKillerPerkReel();
   _killFinalPerks = [];
   _killPerksShown = 0;
+  setHud(null);
   const overlayBox = document.getElementById('overlay-perks');
   if(overlayBox) overlayBox.innerHTML = '';
 }
@@ -76,6 +77,10 @@ function paintKillerPerk(i, p, rolling, wait){
   });
 }
 
+function showKillerHud(){
+  setHud({ killer:_killFinalIdx, perks:_killFinalPerks.map(p => ({ name:p, img:killerPerkIcon(p) })) });
+}
+
 function startKillerPerkReel(){
   stopKillerPerkReel();
   _killPerksShown = 0;
@@ -84,6 +89,7 @@ function startKillerPerkReel(){
   const total = _killFinalPerks.length;
   if(!total){
     boxes.forEach(b => { b.innerHTML = `<p class="kperk-none" data-i="no_perks">${t('no_perks')}</p>`; });
+    showKillerHud();
     return;
   }
   boxes.forEach(b => { b.innerHTML = _killFinalPerks.map((_,i) => `<div class="kperk rolling" data-slot="${i}"></div>`).join(''); });
@@ -103,7 +109,7 @@ function startKillerPerkReel(){
         if(i === _killPerksShown) soundRollTick();
       }
     }
-    if(_killPerksShown >= total) stopKillerPerkReel();
+    if(_killPerksShown >= total){ stopKillerPerkReel(); showKillerHud(); }
   };
   _killPerkTimer = setInterval(tick, 40);
   tick();

@@ -34,6 +34,7 @@ function killerKey(k){ return k.img.split('/').pop().replace(/\.\w+$/,''); }
 
 // Preferencias de la interfaz. Si el sistema pide menos movimiento, las animaciones arrancan en modo rápido.
 let soundOn   = true;
+let hudOn     = true;   // cuadro de perks en la esquina (js/hud.js)
 let speedFast = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const FAST_FACTOR = 0.3;
 function speedScale(){ return speedFast ? FAST_FACTOR : 1; }

@@ -16,6 +16,7 @@ function save(){
     localStorage.setItem('dbd_use_mod', useKillerMods);   
     localStorage.setItem('dbd_lang', lang);
     localStorage.setItem('dbd_sound', soundOn);
+    localStorage.setItem('dbd_hud', hudOn);
     localStorage.setItem('dbd_speed', speedFast ? 'fast' : 'normal');
   }catch(e){}
 }
@@ -59,6 +60,7 @@ function load(){
     const kp=localStorage.getItem('dbd_stats_killperk'); if(kp) statsKillerPerks=JSON.parse(kp);
     const uk=localStorage.getItem('dbd_use_kperk'); if(uk!==null) useKillerPerks=(uk==='true');
     const so=localStorage.getItem('dbd_sound'); if(so!==null) soundOn=(so==='true');
+    const hu=localStorage.getItem('dbd_hud'); if(hu!==null) hudOn=(hu==='true');
     const sp=localStorage.getItem('dbd_speed'); if(sp!==null) speedFast=(sp==='fast');
   }catch(e){}
 }

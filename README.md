@@ -41,6 +41,16 @@ Incluye 55 supervivientes, 45 asesinos, 179 perks de superviviente y 154 de ases
 - **Sin internet:** descarga el `.zip` de [Releases](https://github.com/luisnajm26-creator/DBD-Roulette/releases/latest), descomprímelo y abre `index.html` con doble clic.
 - **Tus datos** (personajes elegidos, estadísticas, historial, idioma) se guardan en el navegador, por dirección: lo que guardes en la web no aparece en la copia local ni en otro navegador. Si borras los datos del sitio, se pierden.
 
+### Encima del juego (Windows)
+
+`DBD-Ruleta.exe` muestra la ruleta como una capa translúcida sobre *Dead by Daylight*: **F8** la abre y la oculta. Al ocultarla, las perks de la última tirada quedan en una esquina para que las equipes, sin bloquear los clics del juego.
+
+- El juego debe estar en **ventana sin bordes**; en pantalla completa exclusiva la capa no se ve.
+- Es una ventana normal siempre visible: no se inyecta en el juego ni lee su memoria. Aun así, el proyecto no puede garantizar cómo la tratará el anti-cheat; úsala bajo tu criterio.
+- Usa WebView2, que ya viene con Windows 11, y guarda su propio progreso (pásalo con Exportar / Importar).
+
+Para crearla, copia en una carpeta `webview2/` las tres bibliotecas del paquete [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) (`Microsoft.Web.WebView2.Core.dll` y `Microsoft.Web.WebView2.WinForms.dll` de `lib/net462`, y `WebView2Loader.dll` de `runtimes/win-x64/native`) y ejecuta `tools\overlay.cmd`. El programa queda junto a `index.html` y necesita esa carpeta.
+
 ### Para desarrollar
 
 No hay paso de compilación: son archivos estáticos (`index.html`, `css/`, `js/`, `data/`, `img/`).
@@ -105,6 +115,16 @@ It ships with 55 survivors, 45 killers, 179 survivor perks and 154 killer perks 
 - **As an app:** on the website use the **Install** button (when your browser offers it) or its "Install app" / "Add to home screen" menu entry. The first visit downloads the images (about 12 MB); after that it opens offline.
 - **Offline:** download the `.zip` from [Releases](https://github.com/luisnajm26-creator/DBD-Roulette/releases/latest), unzip it and double-click `index.html`.
 - **Your data** (selected characters, stats, history, language) is stored in your browser, per address: what you save on the website does not show up in the local copy or in another browser. Clearing site data erases it.
+
+### On top of the game (Windows)
+
+`DBD-Ruleta.exe` shows the roulette as a translucent layer over *Dead by Daylight*: **F8** opens and hides it. While hidden, the perks from your last spin stay in a corner so you can equip them, without blocking the game's clicks.
+
+- The game must run in **borderless window** mode; the layer is not visible over exclusive fullscreen.
+- It is a normal always-on-top window: it does not inject into the game or read its memory. Even so, this project cannot guarantee how the anti-cheat will treat it; use it at your own discretion.
+- It uses WebView2, which ships with Windows 11, and keeps its own progress (move it with Export / Import).
+
+To build it, copy the three libraries from the [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) package into a `webview2/` folder (`Microsoft.Web.WebView2.Core.dll` and `Microsoft.Web.WebView2.WinForms.dll` from `lib/net462`, and `WebView2Loader.dll` from `runtimes/win-x64/native`) and run `tools\overlay.cmd`. The program is created next to `index.html` and needs that folder.
 
 ### Development
 

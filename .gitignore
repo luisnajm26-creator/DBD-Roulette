@@ -3,6 +3,7 @@
 
 # Archivos sueltos que no pertenecen al proyecto
 *.exe
+webview2/
 *.rar
 *.zip
 img/perks/*.jpg
