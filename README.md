@@ -21,10 +21,11 @@ Ruleta no oficial para *Dead by Daylight*: sortea **perks de supervivientes**, *
   - Salen 4 perks el 80 % de las veces, 3 el 15 % y 2 el 5 %; las ranuras sobrantes quedan vacías.
   - Las perks de escape pesan el doble, y las que menos han salido en tus estadísticas son más probables.
   - Evita repetir las perks de la tirada anterior cuando hay suficientes para elegir.
-  - **Modo grupo:** sortea a la vez una build para cada uno de los 4 supervivientes, sin repetir perks entre ellos.
+  - **Modo grupo:** sortea a la vez una build para cada uno de los 4 supervivientes, sin repetir perks entre ellos (necesita 16 perks disponibles).
 - **Asesinos:** elige entre los asesinos disponibles. Si ganas la partida, lo bloqueas hasta reiniciar; si pierdes, sigue libre.
   - Con "Evento Modalidad" se sortea cuántas perks puedes usar: 4 (45 %), 3 (25 %), 2 (15 %), 1 (10 %) o 0 (5 %). Sin el evento son 4.
   - Después sortea esa cantidad de **perks de asesino** entre las generales y las de los asesinos que tengas marcados (favorece las que menos han salido). Se puede apagar.
+  - Si cierras la página durante la partida, al volver sigue ahí el asesino para marcar si ganaste o perdiste.
   - Lleva la cuenta de tu **racha** de victorias seguidas y tu récord.
 - **Objeto, add-ons y ofrenda:** cada superviviente recibe un objeto, 2 add-ons de ese objeto y una ofrenda; cada asesino, 2 add-ons suyos y una ofrenda (con la modalidad de 0 perks, solo la ofrenda). Se puede apagar y no se usa en el modo grupo.
 - **Vetar perks:** marca con 🚫 las que no tienes o no quieres y no volverán a salir.
@@ -66,10 +67,11 @@ python -m http.server 8000      # sirve la carpeta en http://localhost:8000
 python tools/make_thumbs.py     # regenera img/thumbs/ (requiere: pip install pillow)
 python tools/stamp.py           # actualiza los ?v= de index.html y la lista sin internet (sw-assets.js)
 python tools/make_icons.py      # vuelve a dibujar los iconos de la app
-node tools/check.js             # revisa codificación, imágenes, ids y traducciones
+node tools/check.js             # revisa codificación, imágenes, ids, traducciones y la lógica (tools/test.js)
+python tools/pack.py            # arma DBD-Ruleta.zip para Releases (Windows, con la carpeta webview2/)
 ```
 
-Antes de publicar cambios (código o imágenes) ejecuta `stamp.py` y luego `check.js`: sin el sello, los navegadores pueden seguir usando copias viejas.
+Antes de publicar cambios (código o imágenes) ejecuta `stamp.py` y luego `check.js`: sin el sello, los navegadores pueden seguir usando copias viejas. GitHub ejecuta `check.js` en cada subida.
 
 **Agregar un personaje o asesino:** edita `data/survivors.js` o `data/killers.js` (y `data/killerperks.js` para las perks de asesino). Los objetos, add-ons y ofrendas están en `data/loadout.js`. Luego añade las imágenes.
 
@@ -103,10 +105,11 @@ An unofficial roulette for *Dead by Daylight* that picks **survivor perks**, **k
   - You get 4 perks 80% of the time, 3 perks 15% and 2 perks 5%; the remaining slots stay empty.
   - Escape perks count double, and perks that have come up less in your stats are more likely.
   - It avoids repeating the previous spin's perks when there are enough to choose from.
-  - **Group mode:** rolls a build for each of the 4 survivors at once, with no perk repeated between them.
+  - **Group mode:** rolls a build for each of the 4 survivors at once, with no perk repeated between them (it needs 16 available perks).
 - **Killers:** pick from the available killers. Win the match to lock that killer until you reset; lose and it stays available.
   - With "Mod Event" on, it rolls how many perks you may use: 4 (45%), 3 (25%), 2 (15%), 1 (10%) or 0 (5%). Without the event you get 4.
   - It then rolls that many **killer perks** from the general ones and those of the killers you ticked (favouring the least seen). You can turn this off.
+  - If you close the page mid-match, the killer is still there when you return so you can mark the win or loss.
   - It tracks your current **win streak** and your best one.
 - **Item, add-ons and offering:** each survivor gets an item, 2 add-ons for it and an offering; each killer gets 2 of their own add-ons and an offering (only the offering in the 0-perk mode). You can turn it off, and group mode does not use it.
 - **Ban perks:** mark the ones you don't own or don't want with 🚫 and they won't come up again.
@@ -148,10 +151,11 @@ python -m http.server 8000      # serves the folder at http://localhost:8000
 python tools/make_thumbs.py     # regenerates img/thumbs/ (needs: pip install pillow)
 python tools/stamp.py           # refreshes the ?v= links in index.html and the offline list (sw-assets.js)
 python tools/make_icons.py      # redraws the app icons
-node tools/check.js             # checks encoding, images, ids and translations
+node tools/check.js             # checks encoding, images, ids, translations and the logic (tools/test.js)
+python tools/pack.py            # builds DBD-Ruleta.zip for Releases (Windows, with the webview2/ folder)
 ```
 
-Before publishing changes (code or images) run `stamp.py` and then `check.js`: without the stamp, browsers may keep using stale copies.
+Before publishing changes (code or images) run `stamp.py` and then `check.js`: without the stamp, browsers may keep using stale copies. GitHub runs `check.js` on every push.
 
 **Adding a character or killer:** edit `data/survivors.js` or `data/killers.js` (and `data/killerperks.js` for killer perks). Items, add-ons and offerings live in `data/loadout.js`. Then add the images.
 

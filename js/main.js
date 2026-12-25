@@ -8,9 +8,19 @@ if(window.chrome && chrome.webview){
 }
 load();
 if(_statsMigrated) save();   // guarda las estadísticas migradas a ids (la clave antigua queda de respaldo)
-setLang(lang);
-renderSurvivors();
-renderKillers();
+setLang(lang);   // también dibuja las tarjetas
+restorePendingKill();
+
+// Otra pestaña guardó cambios: se cargan para no pisarlos con el próximo guardado de esta
+let _syncTimer=null;
+function syncTabs(){
+  clearTimeout(_syncTimer);
+  _syncTimer=setTimeout(()=>{
+    if(spinning) return syncTabs();
+    load(); setLang(lang); restorePendingKill();
+  }, 200);
+}
+window.addEventListener('storage', syncTabs);
 
 // La cuadrícula se reajusta al cambiar el tamaño de la ventana y cuando terminan de cargar las fuentes
 window.addEventListener('resize', scheduleFit);

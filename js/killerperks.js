@@ -81,19 +81,21 @@ function showKillerHud(){
   setHud({ killer:_killFinalIdx, perks:_killFinalPerks.map(p => ({ es:p.es, en:p.en, img:killerPerkIcon(p) })), loadout:_killLoadout });
 }
 
+// Prepara las ranuras (o el aviso de que no hay perks) en el resultado y en la pantalla completa
+function renderKillerSlots(){
+  const html = _killFinalPerks.map((_,i) => `<div class="kperk rolling" data-slot="${i}"></div>`).join('')
+    || `<p class="kperk-none" data-i="no_perks">${t('no_perks')}</p>`;
+  document.querySelectorAll('.killer-perks').forEach(b => { b.innerHTML = html; });
+}
+
 function startKillerPerkReel(){
   stopKillerPerkReel();
   _killPerksShown = 0;
   showKillerLoadout();
   if(!useKillerPerks){ if(_killLoadout.length) showKillerHud(); return; }
-  const boxes = document.querySelectorAll('.killer-perks');
   const total = _killFinalPerks.length;
-  if(!total){
-    boxes.forEach(b => { b.innerHTML = `<p class="kperk-none" data-i="no_perks">${t('no_perks')}</p>`; });
-    showKillerHud();
-    return;
-  }
-  boxes.forEach(b => { b.innerHTML = _killFinalPerks.map((_,i) => `<div class="kperk rolling" data-slot="${i}"></div>`).join(''); });
+  renderKillerSlots();
+  if(!total){ showKillerHud(); return; }
 
   const pool = killerPerkPool(), per = 800 * speedScale(), start = Date.now(), next = [];
   const tick = () => {

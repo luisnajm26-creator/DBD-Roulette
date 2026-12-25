@@ -47,4 +47,7 @@ let _killFinalModIdx  = null;
 let _overlaySpinning  = false;
 let _overlayInt       = null;
 let lastSpinPerks     = new Set(); 
+// Modalidades (0 = 4 perks … 4 = 0 perks): texto traducible, etiqueta de la tarjeta y forma corta
 const MODS_KEYS       = ['mod_4p', 'mod_3p', 'mod_2p', 'mod_1p', 'mod_0p'];
+const BLOCKED_MOD_LABELS = ['4 PERKS','3 PERKS','2 PERKS','1 PERK','0 PERKS'];
+const KILL_MOD_SHORT  = ['4P','3P','2P','1P','0P'];

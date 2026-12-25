@@ -5,37 +5,66 @@ function killerImgBox(k){
   return k.img ? `<div class="killer-spin-img-box reveal"><img src="${k.img}" alt="${kName(k)}"></div>` : `<div class="killer-spin-img-placeholder">☠</div>`;
 }
 
-function finishKillerSpin(finalIdx, available, box){
-  available.forEach(i=>{ const c=document.getElementById('kcard-'+i); if(c) c.classList.remove('highlight'); });
-  const wc=document.getElementById('kcard-'+finalIdx); if(wc) wc.classList.add('winner');
-  const k=KILLERS[finalIdx];
-  
-  const modBadgeHtml = useKillerMods ? `<span class="badge orange" id="killer-mod-badge">...</span>` : ``;
-
-  box.innerHTML=`
+// Cuadro del asesino que salió; la modalidad y las perks se rellenan después
+function renderKillerResult(){
+  const k=KILLERS[_killFinalIdx];
+  document.getElementById('kcard-'+_killFinalIdx).classList.add('winner');
+  document.getElementById('killer-result').innerHTML=`
     <div class="killer-spin-wrap">
       ${killerImgBox(k)}
       <div class="killer-spin-text">
         <div class="killer-spin-name" style="color:var(--cream)">${kName(k)}</div>
         <div class="killer-spin-alias">${kAlias(k)}</div>
-        ${modBadgeHtml}
+        ${_curKillEntry.mod === null ? '' : '<span class="badge orange" id="killer-mod-badge">...</span>'}
       </div>
     </div>
     ${useKillerPerks ? `<div class="killer-perks" id="killer-perks"></div>` : ''}
     <div id="killer-loadout"></div>
     ${_killFinalPerks.length ? `<div class="result-actions"><button class="small-btn copy-btn" onclick="copyKillerBuild(this)"><span data-i="copy_build">${t('copy_build')}</span></button></div>` : ''}`;
+}
+
+function finishKillerSpin(available, box){
+  available.forEach(i=>document.getElementById('kcard-'+i).classList.remove('highlight'));
+  renderKillerResult();
   soundKillerReveal();
   burst(box.querySelector('.killer-spin-img-box'), 30);
-  
-  if (useKillerMods) {
-    setTimeout(()=>showOverlay(finalIdx), 400);
-  } else {
-    startKillerPerkReel();
-  }
-  
+  document.getElementById('skip-killer-btn').style.display='none';
+  // con modalidad, la tirada termina en finishOverlaySpin()
+  if(_curKillEntry.mod === null) endKillerSpin();
+  else setTimeout(()=>showOverlay(_killFinalIdx), 400);
+}
+
+function endKillerSpin(){
   document.getElementById('killer-actions').style.display='flex';
-  const sb=document.getElementById('skip-killer-btn'); if(sb) sb.style.display='none';
   setSpinning(false);
+  startKillerPerkReel();
+}
+
+// Tras load(): vuelve a mostrar la tirada pendiente de "Gané" o "Perdí", o la quita si ya se marcó en otra pestaña
+function restorePendingKill(){
+  const idx = _curKillEntry ? KILLERS.findIndex(k=>killerKey(k)===_curKillEntry.killer) : -1;
+  if(idx === (lastKillerResult ?? -1)) return;
+  resetKillerPerks();
+  const actions=document.getElementById('killer-actions');
+  if(idx < 0){
+    lastKillerResult=null; _curKillEntry=null;
+    actions.style.display='none';
+    document.getElementById('killer-result').innerHTML=`<p class="empty-msg" data-i="kill_empty">${t('kill_empty')}</p>`;
+    return;
+  }
+  lastKillerResult=_killFinalIdx=idx;
+  _killFinalModIdx=_curKillEntry.mod ?? 0;
+  _killFinalMod=MODS_KEYS[_killFinalModIdx];
+  _killFinalPerks=_curKillEntry.perks.map(killerPerkById).filter(Boolean);
+  renderKillerResult();
+  const badge=document.getElementById('killer-mod-badge');
+  if(badge) badge.textContent=t(_killFinalMod);
+  showKillerLoadout();
+  renderKillerSlots();
+  _killPerksShown=_killFinalPerks.length;
+  refreshKillerPerks();
+  showKillerHud();
+  actions.style.display='flex';
 }
 
 function skipKiller(){
@@ -44,7 +73,7 @@ function skipKiller(){
   const box=document.getElementById('killer-result');
   const tw=document.getElementById('killer-timer'); if(tw) tw.closest('.timer-bar-wrap').remove();
   const available=[...selectedKillers].filter(i=>!blockedKillers.has(i));
-  finishKillerSpin(_killFinalIdx, available, box);
+  finishKillerSpin(available, box);
 }
 
 function spinKiller(){
@@ -130,7 +159,7 @@ function spinKiller(){
     if(el>=TOTAL){
       clearInterval(_killInterval); _killInterval=null;
       const tw=document.getElementById('killer-timer'); if(tw) tw.closest('.timer-bar-wrap').remove();
-      finishKillerSpin(finalIdx, available, box);
+      finishKillerSpin(available, box);
     }
   },TICK);
 }
@@ -162,7 +191,7 @@ function showOverlay(idx){
   const skipBtn = document.getElementById('skip-overlay-btn');
   if(skipBtn) skipBtn.style.display = 'block'; 
 
-  document.getElementById('killer-overlay').classList.add('show');
+  setModal('killer-overlay', true);
   burst(imgWrap, 40);
   
   _overlaySpinning = true;
@@ -205,7 +234,7 @@ function finishOverlaySpin() {
   
   soundFinalFanfare();
   burst(document.getElementById('mod-box-'+_killFinalModIdx), 30);
-  startKillerPerkReel();   // con la modalidad definida se sortean las perks
+  endKillerSpin();   // con la modalidad definida se sortean las perks
 }
 
 function skipOverlay(event){
@@ -216,7 +245,7 @@ function skipOverlay(event){
 
 function closeOverlay(){
   if(_overlaySpinning) return; 
-  document.getElementById('killer-overlay').classList.remove('show');
+  setModal('killer-overlay', false);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -229,15 +258,8 @@ function markWin(){
   killStreak.now++;
   killStreak.best = Math.max(killStreak.best, killStreak.now);
   
-  if (useKillerMods) {
-    let shortMod = "4 PERKS";
-    if(_killFinalModIdx === 1) shortMod = "3 PERKS";
-    if(_killFinalModIdx === 2) shortMod = "2 PERKS";
-    if(_killFinalModIdx === 3) shortMod = "1 PERK";
-    if(_killFinalModIdx === 4) shortMod = "0 PERKS";
-    blockedMods[lastKillerResult] = shortMod;
-  }
-  
+  if(_curKillEntry.mod !== null) blockedMods[lastKillerResult] = BLOCKED_MOD_LABELS[_curKillEntry.mod];
+
   setKillOutcome('win');
   save(); renderKillers();
 
@@ -289,7 +311,7 @@ function resetAceches(){
   resetKillerPerks();
   blockedKillers.clear(); 
   blockedMods = {}; 
-  lastKillerResult=null; _lastWinLossKiller=null; 
+  lastKillerResult=null; _curKillEntry=null; _lastWinLossKiller=null; 
   _killFinalModIdx=null; _killFinalMod=null; 
   save(); renderKillers();
   

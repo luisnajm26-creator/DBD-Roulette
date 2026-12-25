@@ -4,7 +4,6 @@
 function kName(k){ return (k.name[lang]||k.name.en); }
 function kAlias(k){ return (k.alias[lang]||k.alias.en); }
 function sName(s){ return (s.name[lang]||s.name.en); }
-function sPerks(s){ return (s.perks[lang]||s.perks.en); }
 
 function escAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
@@ -22,9 +21,18 @@ function setSpinning(val){
   spinning=val;
   document.body.classList.toggle('spinning', val);
   if(val) soundSpinStart();
-  ['tab-surv','tab-killer','spin-surv-btn','spin-killer-btn'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.disabled=val;
-  });
+  document.querySelectorAll('.tab,.spin-btn,.toggles button').forEach(el=>{ el.disabled=val; });
+}
+
+// Abre o cierra una ventana que cubre la página. "inert" deja lo de atrás fuera del alcance del teclado.
+let _modalReturn=null;
+function setModal(id, on){
+  const el=document.getElementById(id);
+  if(el.classList.contains('show')===on) return;
+  if(on) _modalReturn=document.activeElement;
+  el.classList.toggle('show', on);
+  document.querySelector('.app').inert=on;
+  (on ? el : _modalReturn).focus({ preventScroll:true });
 }
 
 // En pantallas angostas el resultado queda debajo de la cuadrícula: al girar se lleva a la vista.
@@ -173,8 +181,7 @@ function renderSurvivors(){
   const grid=document.getElementById('surv-grid');
   grid.innerHTML=SURVIVORS.map((s,i)=>{
     const selected=selectedSurvivors.has(i);
-    const cleanName = s.name.en.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const imgSrc = s.img || `img/survivors/${cleanName}.webp`;
+    const imgSrc = s.img || `img/survivors/${perkId(s.name.en)}.webp`;
     const name = sName(s);
 
     return `<div class="kcard${selected?' selected':''}" id="scard-${i}" role="button" tabindex="0" aria-pressed="${selected}" title="${escAttr(name)}" onclick="toggleSurv(${i})">

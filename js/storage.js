@@ -18,6 +18,8 @@ function save(){
     localStorage.setItem('dbd_group', groupMode);
     localStorage.setItem('dbd_veto', JSON.stringify([...vetoedPerks]));
     localStorage.setItem('dbd_streak', JSON.stringify(killStreak));
+    // tirada de asesino que espera "Gané" o "Perdí": sobrevive a cerrar la página durante la partida
+    localStorage.setItem('dbd_pending', JSON.stringify(_curKillEntry && { entry:_curKillEntry, loadout:_killLoadout }));
     localStorage.setItem('dbd_lang', lang);
     localStorage.setItem('dbd_sound', soundOn);
     localStorage.setItem('dbd_hud', hudOn);
@@ -58,7 +60,7 @@ function load(){
     const hs=localStorage.getItem('dbd_history');
     if(hs){ const h=JSON.parse(hs); if(Array.isArray(h)) spinHistory=h; }
     if(stK) statsKillMods=JSON.parse(stK);  
-    if(l) lang=l;
+    if(I18N[l]) lang=l;
     const ug=localStorage.getItem('dbd_use_gen'); if(ug!==null) useGeneralPerks=(ug==='true');
     const um=localStorage.getItem('dbd_use_mod'); if(um!==null) useKillerMods=(um==='true');
     const kp=localStorage.getItem('dbd_stats_killperk'); if(kp) statsKillerPerks=JSON.parse(kp);
@@ -70,5 +72,8 @@ function load(){
     const so=localStorage.getItem('dbd_sound'); if(so!==null) soundOn=(so==='true');
     const hu=localStorage.getItem('dbd_hud'); if(hu!==null) hudOn=(hu==='true');
     const sp=localStorage.getItem('dbd_speed'); if(sp!==null) speedFast=(sp==='fast');
+    const pe=JSON.parse(localStorage.getItem('dbd_pending'));
+    _curKillEntry = pe ? spinHistory.find(e=>e.ts===pe.entry.ts && e.type==='kill') || pe.entry : null;
+    if(pe) _killLoadout=pe.loadout;
   }catch(e){}
 }

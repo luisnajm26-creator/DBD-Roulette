@@ -11,6 +11,7 @@ const ESCAPE_PERKS = new Set([
 
 function buildPerkPool(pool){
   const all=[], seen=new Set();
+  const maxSeen = Math.max(0, ...Object.values(statsSurvPerks));
 
   function addPerk(perkEs, perkEn, charEs, charEn){
     if(seen.has(perkEn)) return;
@@ -19,8 +20,6 @@ function buildPerkPool(pool){
     if(vetoedPerks.has(id)) return;
     const baseWeight = ESCAPE_PERKS.has(perkEn) ? 2 : 1;
     const timesSeen = statsSurvPerks[id] || 0;
-    const allCounts = Object.values(statsSurvPerks);
-    const maxSeen = allCounts.length > 0 ? Math.max(...allCounts) : 0;
     const rarityFactor = maxSeen > 0 ? (1 + 2 * (1 - timesSeen / maxSeen)) : 3.0;
     const finalWeight = baseWeight * rarityFactor;
     all.push({
@@ -99,21 +98,23 @@ function drawSurvivorBuild(allPerks){
   return finalPerks.sort(() => Math.random() - 0.5);
 }
 
+// Deja fija la ranura i con su perk
+function lockPerkSlot(i, p, anim){
+  const slot=document.getElementById('slot-'+i);
+  slot.className='perk-slot done '+anim;
+  slot.innerHTML=`
+    <div class="perk-icon-box">
+      <img src="${p.img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">
+    </div>
+    <div class="perk-info">
+      <div class="pname" data-perk-idx="${i}">${p.perk[lang]}</div>
+      <div class="pchar" data-char-idx="${i}">${p.char[lang]}</div>
+    </div>`;
+  return slot;
+}
+
 function finishSurvivorSpin(finalPerks, box){
-  [0,1,2,3].forEach(i=>{
-    const slot=document.getElementById('slot-'+i);
-    if(!slot) return;
-    slot.classList.remove('rolling','land'); slot.classList.add('done','finale');
-    slot.style.animationDelay=i*90+'ms';
-    slot.innerHTML=`
-      <div class="perk-icon-box">
-        <img src="${finalPerks[i].img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">
-      </div>
-      <div class="perk-info">
-        <div class="pname" data-perk-idx="${i}">${finalPerks[i].perk[lang]}</div>
-        <div class="pchar" data-char-idx="${i}">${finalPerks[i].char[lang]}</div>
-      </div>`;
-  });
+  finalPerks.forEach((p,i)=>{ lockPerkSlot(i, p, 'finale').style.animationDelay=i*90+'ms'; });
   const tw=document.getElementById('perk-timer');
   if(tw) tw.closest('.timer-bar-wrap').remove();
   box.insertAdjacentHTML('beforeend',`${cellRow(_survLoadout)}<div class="result-actions">
@@ -138,8 +139,10 @@ function spinSurvivor(){
   if(spinning) return;
   const pool=[...selectedSurvivors];
   const allPerks=buildPerkPool(pool);
-  if(!allPerks.length){
-    document.getElementById('surv-result').innerHTML=`<p class="empty-msg">${t('surv_empty')}</p>`;
+  // con 4 perks por jugador y sin repetir, el grupo necesita 16
+  if(allPerks.length < (groupMode ? GROUP_SIZE * 4 : 1)){
+    const msg = pool.length ? 'few_perks' : 'surv_empty';
+    document.getElementById('surv-result').innerHTML=`<p class="empty-msg" data-i="${msg}">${t(msg)}</p>`;
     return;
   }
 
@@ -204,18 +207,7 @@ function spinSurvivor(){
       if(locked.has(i)) return;
       if(el>=PER*(i+1)){
         locked.add(i);
-        const slot=document.getElementById('slot-'+i);
-        if(slot){
-          slot.classList.remove('rolling'); slot.classList.add('done','land');
-          slot.innerHTML=`
-            <div class="perk-icon-box">
-              <img src="${finalPerks[i].img}" onerror="this.style.display='none';this.parentElement.innerHTML='✨'">
-            </div>
-            <div class="perk-info">
-              <div class="pname" data-perk-idx="${i}">${finalPerks[i].perk[lang]}</div>
-              <div class="pchar" data-char-idx="${i}">${finalPerks[i].char[lang]}</div>
-            </div>`;
-        }
+        const slot=lockPerkSlot(i, finalPerks[i], 'land');
         soundPerkLock();
         burst(slot, 14);
       }

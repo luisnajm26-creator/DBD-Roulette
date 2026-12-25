@@ -1,6 +1,6 @@
 // Generado por tools/stamp.py — no editar a mano.
-self.DBD_VERSION = "b9c802ca";
-self.DBD_INDEX_HASH = "c0d822cd";
+self.DBD_VERSION = "5e92f987";
+self.DBD_INDEX_HASH = "ea9a7168";
 self.DBD_CORE = [
  "./",
  "index.html",
@@ -16,30 +16,30 @@ self.DBD_CORE = [
  "fonts/oswald-latin-ext.woff2",
  "fonts/oswald-latin.woff2",
  "css/fonts.css?v=00a963be",
- "css/styles.css?v=0893d465",
- "data/i18n.js?v=9216d751",
+ "css/styles.css?v=0e634920",
+ "data/i18n.js?v=6985df5e",
  "data/perks.js?v=df52da90",
- "data/survivors.js?v=9450e95c",
+ "data/survivors.js?v=1791f399",
  "data/killers.js?v=2f0769f4",
  "data/killerperks.js?v=3d1d7941",
  "data/loadout.js?v=1f00ba09",
- "js/state.js?v=3eedb81b",
+ "js/state.js?v=68ffe8b4",
  "js/audio.js?v=4bcc9a02",
- "js/storage.js?v=f0807be8",
- "js/i18n.js?v=8a2b33f0",
- "js/ui.js?v=38ed7b9d",
+ "js/storage.js?v=01dda4ad",
+ "js/i18n.js?v=1b257c25",
+ "js/ui.js?v=28b7dc3e",
  "js/hud.js?v=5e71aa45",
  "js/loadout.js?v=6ddd3849",
  "js/group.js?v=fe0f3236",
  "js/veto.js?v=ae3fb8f7",
- "js/survivor.js?v=e38cb772",
- "js/killer.js?v=a2dc0879",
- "js/killerperks.js?v=ac8e2bde",
- "js/stats.js?v=eb097f68",
- "js/history.js?v=5b2cb70e",
- "js/backup.js?v=725db58d",
+ "js/survivor.js?v=4f5837be",
+ "js/killer.js?v=d28adb30",
+ "js/killerperks.js?v=40675b8e",
+ "js/stats.js?v=23cd354b",
+ "js/history.js?v=eb0ebc46",
+ "js/backup.js?v=d09f3d00",
  "js/pwa.js?v=ff90a051",
- "js/main.js?v=9ecec0d8"
+ "js/main.js?v=4c15e0e8"
 ];
 self.DBD_IMAGES = {
 "img/thumbs/killers/afton.webp": "9b858223",

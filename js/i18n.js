@@ -19,48 +19,37 @@ function setLang(l){
 
   renderSurvivors();
   renderKillers();
-  if(typeof renderHistory === 'function') renderHistory();
-  if(typeof refreshKillerPerks === 'function') refreshKillerPerks();
+  renderHistory();
+  refreshKillerPerks();
 
-  if (typeof _survFinalPerks !== 'undefined' && _survFinalPerks.length === 4) {
-     _survFinalPerks.forEach((p, i) => {
-        const nameEl = document.querySelector(`.pname[data-perk-idx="${i}"]`);
-        if(nameEl && p.perk) nameEl.textContent = p.perk[lang];
-        const charEl = document.querySelector(`.pchar[data-char-idx="${i}"]`);
-        if(charEl && p.char) charEl.textContent = p.char[lang];
-     });
+  _survFinalPerks.forEach((p, i) => {
+    const nameEl = document.querySelector(`.pname[data-perk-idx="${i}"]`);
+    if(nameEl) nameEl.textContent = p.perk[lang];
+    const charEl = document.querySelector(`.pchar[data-char-idx="${i}"]`);
+    if(charEl) charEl.textContent = p.char[lang];
+  });
+
+  // mientras gira no se toca: el nombre delataría al asesino que va a salir
+  if(_killFinalIdx !== null && !_killInterval){
+    const k = KILLERS[_killFinalIdx];
+    const kn = document.querySelector('.killer-spin-name');
+    if(kn) kn.textContent = kName(k);
+    const ka = document.querySelector('.killer-spin-alias');
+    if(ka) ka.textContent = kAlias(k);
+    document.getElementById('overlay-name').textContent = kName(k);
+    document.getElementById('overlay-alias').textContent = kAlias(k);
   }
-  
-  if (typeof _killFinalIdx !== 'undefined' && _killFinalIdx !== null) {
-     const k = KILLERS[_killFinalIdx];
-     const kn = document.querySelector('.killer-spin-name');
-     if(kn) kn.textContent = kName(k);
-     const ka = document.querySelector('.killer-spin-alias');
-     if(ka) ka.textContent = kAlias(k);
-     
-     const overlayName = document.getElementById('overlay-name');
-     if (overlayName) {
-        overlayName.textContent = kName(k);
-        document.getElementById('overlay-alias').textContent = kAlias(k);
-     }
-  }
-  
+
   const wlName = document.getElementById('win-loss-kname');
-  if (wlName && typeof _lastWinLossKiller !== 'undefined' && _lastWinLossKiller !== null) {
-     wlName.textContent = kName(KILLERS[_lastWinLossKiller]);
-  }
+  if(wlName && _lastWinLossKiller !== null) wlName.textContent = kName(KILLERS[_lastWinLossKiller]);
 
   const modBadge = document.getElementById('killer-mod-badge');
-  if (modBadge && typeof _killFinalMod !== 'undefined' && _killFinalMod) {
-     modBadge.textContent = t(_killFinalMod);
-  }
+  if(modBadge && _killFinalMod && !spinning) modBadge.textContent = t(_killFinalMod);
 
   // Traduce los botones ON/OFF y los de sonido/velocidad
-  if(typeof updateToggleButtons === 'function') {
-     updateToggleButtons();
-     updateSettingButtons();
-     renderHud();
-  }
+  updateToggleButtons();
+  updateSettingButtons();
+  renderHud();
 
   try{ localStorage.setItem('dbd_lang', l); }catch(e){}
 }

@@ -1,13 +1,17 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // HISTORIAL DE TIRADAS Y COPIAR BUILD
 // ══════════════════════════════════════════════════════════════════════════════
-const HISTORY_MAX = 40;    // tiradas guardadas
+const HISTORY_MAX = 40;    // tiradas guardadas de cada tipo
 const HISTORY_SHOWN = 15;  // tiradas visibles por panel
-const KILL_MOD_SHORT = ['4P','3P','2P','1P','0P'];
+
+// El límite es por tipo: el modo grupo guarda 4 tiradas de una vez y no debe borrar las de asesino
+function trimHistory(list){
+  const n = { surv:0, kill:0 };
+  return list.filter(e => ++n[e.type] <= HISTORY_MAX);
+}
 
 function pushHistory(entry){
-  spinHistory.unshift(entry);
-  if(spinHistory.length > HISTORY_MAX) spinHistory.length = HISTORY_MAX;
+  spinHistory = trimHistory([entry, ...spinHistory]);
   return entry;
 }
 
@@ -118,9 +122,8 @@ function flashButton(btn, ok){
     label.textContent = t(ok ? 'copied' : 'copy_failed');
     setTimeout(() => { label.textContent = t(label.dataset.i); }, 1500);
   } else {
-    const orig = btn.innerHTML;
     btn.innerHTML = ok ? '&#10003;' : '&#10005;';
-    setTimeout(() => { btn.innerHTML = orig; }, 1500);
+    setTimeout(() => { btn.innerHTML = '&#10697;'; }, 1500);
   }
 }
 

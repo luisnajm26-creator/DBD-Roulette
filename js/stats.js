@@ -78,13 +78,8 @@ function renderStatsTable(){
     return 0;
   });
 
-  function countColor(c){
-    if(c === 0)              return 'count-0';
-    if(c <= maxCount * 0.25) return 'count-low';
-    if(c <= maxCount * 0.5)  return 'count-mid';
-    if(c <= maxCount * 0.75) return 'count-high';
-    return 'count-top';
-  }
+  // de menos a más usada: [clase del número, color de la barra]
+  const LEVELS = [['count-0','border'], ['count-low','muted'], ['count-mid','cream'], ['count-high','orange'], ['count-top','red2']];
 
   const tbody = document.getElementById('stats-tbody');
   if(!tbody) return;
@@ -99,17 +94,14 @@ function renderStatsTable(){
     const pct = maxCount > 0 ? (count / maxCount * 100).toFixed(0) : 0;
     const name = lang === 'es' ? p.nameEs : p.nameEn;
     const char = lang === 'es' ? p.charEs : p.charEn;
-    const barColor = count === 0 ? 'var(--border)' :
-                     count <= maxCount*0.25 ? 'var(--muted)' :
-                     count <= maxCount*0.5  ? 'var(--cream)' :
-                     count <= maxCount*0.75 ? 'var(--orange)' : 'var(--red2)';
+    const [cls, color] = LEVELS[Math.ceil(count / maxCount * 4)];
     const veto = vetoedPerks.has(p.id);
     return `<tr${veto ? ' class="vetoed"' : ''}>
-      <td class="count-cell ${countColor(count)}">${count}</td>
+      <td class="count-cell ${cls}">${count}</td>
       <td>
         <div>${name}</div>
         <div class="stats-perk-char">${char}</div>
-        <div class="stats-bar"><div class="stats-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
+        <div class="stats-bar"><div class="stats-bar-fill" style="width:${pct}%;background:var(--${color});"></div></div>
       </td>
       <td><button class="veto-btn" aria-pressed="${veto}" title="${escAttr(t('veto_title'))}" aria-label="${escAttr(t('veto_title') + ': ' + name)}" onclick="toggleVeto('${p.id}',this)">&#128683;</button></td>
     </tr>`;
@@ -128,11 +120,10 @@ function showStats(){
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${[0,1,2,3,4].map(i=>{
           const colors=['var(--green2)','var(--cream)','var(--cream)','var(--orange)','var(--red2)'];
-          const labels=['4P','3P','2P','1P','0P'];
           const v=statsKillMods[i]||0;
           return `<div class="stat-chip">
             <b style="color:${colors[i]}">${v}</b>
-            <small>${labels[i]}</small>
+            <small>${KILL_MOD_SHORT[i]}</small>
           </div>`;
         }).join('')}
         <div class="stat-chip">
@@ -150,11 +141,11 @@ function showStats(){
   // se abre con las perks de la pestaña que se está viendo
   setStatsRole(document.getElementById('panel-killer').classList.contains('active') ? 'kill' : 'surv');
   document.getElementById('backup-msg').textContent = '';
-  document.getElementById('stats-overlay').classList.add('show');
+  setModal('stats-overlay', true);
 }
 
 function closeStats(){
-  document.getElementById('stats-overlay').classList.remove('show');
+  setModal('stats-overlay', false);
 }
 
 function resetStats(){

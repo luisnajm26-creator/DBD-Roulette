@@ -7,7 +7,6 @@
 const BACKUP_APP = 'dbd-roulette';
 const BACKUP_FORMAT = 1;
 const BACKUP_MAX_BYTES = 1000000;
-const BLOCKED_MOD_LABELS = ['4 PERKS','3 PERKS','2 PERKS','1 PERK','0 PERKS'];
 
 function survivorKey(s){ return perkId(s.name.en); }
 
@@ -62,7 +61,7 @@ function parseBackup(text){
   const statsMods = {};
   [0,1,2,3,4].forEach(i => { const n = (b.statsMods || {})[i]; statsMods[i] = isCount(n) ? n : 0; });
 
-  const history = list(b.history).reduce((out, e) => {
+  const history = trimHistory(list(b.history).reduce((out, e) => {
     if(e && Number.isFinite(e.ts) && e.type === 'surv' && Array.isArray(e.perks) && e.perks.every(id => perkIds.has(id))){
       out.push({ ts: e.ts, type: 'surv', perks: e.perks.slice(0, 4) });
     } else if(e && Number.isFinite(e.ts) && e.type === 'kill' && killIdx.has(e.killer)){
@@ -72,7 +71,7 @@ function parseBackup(text){
         perks: list(e.perks).filter(id => killPerkIds.has(id)).slice(0, 4) });
     } else skipped++;
     return out;
-  }, []).slice(0, HISTORY_MAX);
+  }, []));
 
   const vetoed = list(b.vetoed).filter(id => perkIds.has(id) || killPerkIds.has(id) || (skipped++, false));
   const now = isCount((b.streak || {}).now) ? b.streak.now : 0;

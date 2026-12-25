@@ -2,6 +2,7 @@
 //  - ningún archivo de texto tiene BOM ni acentos corruptos (mojibake)
 //  - todas las imágenes referenciadas existen (originales, miniaturas y perks)
 //  - los ids de perk son únicos y las traducciones tienen las mismas claves
+//  - los sorteos, el historial y el respaldo funcionan (tools/test.js)
 //  - los enlaces ?v= de index.html están al día (si no: python tools/stamp.py)
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.resolve(__dirname, '..');
@@ -93,4 +94,5 @@ loadoutIds.forEach(id => offline(`img/loadout/${id}.webp`));
 
 console.log(`supervivientes ${data.SURVIVORS.length}, asesinos ${data.KILLERS.length}, perks ${ids.size}, perks de asesino ${kperkIds.length}, equipo ${loadoutIds.length}, archivos de texto ${textFiles.length}`);
 if (problems.length) { console.error('PROBLEMAS:\n - ' + problems.join('\n - ')); process.exit(1); }
+require('./test.js');
 console.log('todo bien');
